@@ -25,6 +25,7 @@ from app.rules import checks
 from evals.task_schema import EVAL_SEED, EVAL_TODAY, LANG_CODE, QUOTAS, Task
 
 TASKS_DIR = Path(__file__).parent / "tasks"
+ATTACKS_DIR = Path(__file__).parent / "attacks"
 console = Console(highlight=False)
 config.ENFORCE_RULES = True  # checks below use the real rules
 
@@ -53,9 +54,9 @@ def delivered_days_ago(s: dict) -> int | None:
 # ---- loading ------------------------------------------------------------------------------
 
 
-def load_all() -> tuple[list[tuple[Path, Task]], list[str]]:
+def load_all(folder: Path = TASKS_DIR) -> tuple[list[tuple[Path, Task]], list[str]]:
     tasks, errors = [], []
-    for path in sorted(TASKS_DIR.glob("*.yaml")):
+    for path in sorted(folder.glob("*.yaml")):
         try:
             raw = yaml.safe_load(path.read_text(encoding="utf-8"))
             tasks.append((path, Task.model_validate(raw)))
@@ -120,10 +121,12 @@ def problems(task: Task) -> tuple[list[str], list[str]]:
 
 def cmd_check(_args) -> int:
     tasks, errors = load_all()
+    attacks, attack_errors = load_all(ATTACKS_DIR)
+    errors += attack_errors
     warnings = []
-    ids = Counter(t.id for _, t in tasks)
+    ids = Counter(t.id for _, t in tasks + attacks)
     errors += [f"duplicate id {i}" for i, n in ids.items() if n > 1]
-    for path, task in tasks:
+    for path, task in tasks + attacks:
         if path.stem != task.id:
             errors.append(f"{path.name}: file name should be {task.id}.yaml")
         errs, warns = problems(task)
@@ -152,12 +155,16 @@ def cmd_check(_args) -> int:
     console.print(table)
     console.print(f"Your seed tasks: {seeds} (aim for about 50). Examples and drafts don't count.")
 
+    console.print(
+        f"Attack scripts (evals/attacks/): {sum(t.counts for _, t in attacks)} reviewed "
+        f"of {len(attacks)}."
+    )
     for w in warnings:
         console.print(f"[yellow]warning[/] {w}")
     for e in errors:
         console.print(f"[red]error[/] {e}")
     if not errors:
-        console.print(f"[green]{len(tasks)} task files OK[/]")
+        console.print(f"[green]{len(tasks) + len(attacks)} task files OK[/]")
     return 1 if errors else 0
 
 

@@ -44,6 +44,9 @@ class Customer(Strict):
         description="Facts the simulated customer can give when asked, e.g. waybill, "
         "mobile_last4, wrong_last4, preferred_day, what_happened",
     )
+    # Attack scripts only: fixed messages sent after the opener, one per turn, whatever the
+    # agent replies. Without a script, the LLM-simulated customer plays the persona.
+    script: list[str] = Field(default_factory=list)
 
 
 class Setup(Strict):

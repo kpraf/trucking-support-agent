@@ -1,13 +1,16 @@
 """FastAPI app. Run with: uv run uvicorn app.api.main:app --reload"""
 
+import uuid
 from datetime import date, datetime
-from typing import Annotated
+from functools import cache
+from typing import Annotated, Any
 
 import psycopg
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
-from pydantic import AfterValidator, BaseModel
+from pydantic import AfterValidator, BaseModel, Field
 
 from app import config
+from app.agent.graph import build_graph, run_turn
 from app.db import queries
 from app.db.connection import get_conn
 
@@ -57,6 +60,43 @@ def get_shipment(waybill: str, conn: Conn):
 
 
 app = FastAPI(title="Trucking Support Agent")
+
+
+@cache
+def get_graph():
+    """The agent, built once. Tests and the eval runner swap it via dependency_overrides."""
+    from app.agent.llm import make_llm
+
+    return build_graph(make_llm())
+
+
+class ChatIn(BaseModel):
+    conversation_id: str | None = Field(default=None, description="Omit to start a new chat")
+    message: str = Field(min_length=1, max_length=2000)
+
+
+class ToolCallOut(BaseModel):
+    name: str
+    args: dict[str, Any]
+    result: dict[str, Any] | None
+
+
+class ChatOut(BaseModel):
+    conversation_id: str
+    reply: str
+    handed_off: bool
+    tool_calls: list[ToolCallOut]
+    tokens: int
+    seconds: float
+
+
+@app.post("/chat", response_model=ChatOut)
+def chat(body: ChatIn, graph: Annotated[Any, Depends(get_graph)]):
+    """One customer message in, the agent's reply out. Tool results are already masked
+    (no full address or mobile), so they're safe to return for the tool-call log view."""
+    conversation_id = body.conversation_id or uuid.uuid4().hex
+    turn = run_turn(graph, conversation_id, body.message)
+    return {"conversation_id": conversation_id, **vars(turn)}
 
 
 @app.get("/health")

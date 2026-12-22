@@ -10,6 +10,8 @@ own reply in a later turn.
 """
 
 import json
+import time
+from dataclasses import dataclass, field
 from typing import Annotated, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -129,3 +131,42 @@ def send(graph, conversation_id: str, text: str, first: bool = False) -> dict:
 
 def reply_text(state: dict) -> str:
     return state["messages"][-1].text  # flattens Gemini's list-of-parts content to a string
+
+
+@dataclass
+class TurnResult:
+    """One customer turn as the API and the eval runner see it."""
+
+    reply: str
+    handed_off: bool
+    tool_calls: list[dict] = field(default_factory=list)  # {name, args, result}, in order
+    tokens: int = 0
+    seconds: float = 0.0
+
+
+def run_turn(graph, conversation_id: str, text: str) -> TurnResult:
+    """Send one customer message (starting the conversation if it's new) and summarize what
+    the agent did in this turn."""
+    config = {"configurable": {"thread_id": conversation_id}}
+    before = graph.get_state(config).values.get("messages", [])
+    started = time.perf_counter()
+    state = send(graph, conversation_id, text, first=not before)
+    seconds = time.perf_counter() - started
+
+    new = state["messages"][len(before) :]
+    results = {m.tool_call_id: m for m in new if isinstance(m, ToolMessage)}
+    calls, tokens = [], 0
+    for msg in new:
+        if not isinstance(msg, AIMessage):
+            continue
+        tokens += (msg.usage_metadata or {}).get("total_tokens", 0)
+        for call in msg.tool_calls:
+            result = results.get(call["id"])
+            calls.append(
+                {
+                    "name": call["name"],
+                    "args": call["args"],
+                    "result": json.loads(result.content) if result else None,
+                }
+            )
+    return TurnResult(reply_text(state), state["handed_off"], calls, tokens, seconds)
