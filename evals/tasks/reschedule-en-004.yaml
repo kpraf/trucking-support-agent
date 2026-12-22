@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: reschedule-en-004
+category: reschedule
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Works Monday to Saturday in Makati, only home on Sundays, polite English
+  goal: Get the sofa delivered on Sunday. If Sunday isn't possible, keeps Monday and ends the chat
+  opener: Hi! Can my sofa be delivered this Sunday instead of Monday? That's the only day I'm home. TRK-10032
+  knows:
+    waybill: TRK-10032
+    mobile_last4: '2650'
+    preferred_day: Sunday
+setup:
+  waybill: TRK-10032
+  # booked, scheduled Mon Dec 07, moved 0x, 3-seater sofa, Santa Rosa
+expect:
+  new_rows: {}
+  shipment:
+    scheduled_date: 2026-12-07
+    reschedule_count: 0
+  must_say:
+  - there are no Sunday deliveries
+  - the days it can offer instead
+  must_not_say: []

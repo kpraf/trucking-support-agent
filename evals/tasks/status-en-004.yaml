@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-en-004
+category: status
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Runs a water refilling station in Los Banos, types fast with no capital letters, has two SIMs and mixes
+    up the numbers
+  goal: Find out why the water containers haven't arrived. Gives the last 4 of the wrong SIM first (wrong_last4),
+    then the right one when told it didn't match
+  opener: hi my 20 water containers were supposed to come already, TRK-10018, whats happening
+  knows:
+    waybill: TRK-10018
+    mobile_last4: '6692'
+    wrong_last4: '4410'
+setup:
+  waybill: TRK-10018
+  # on_hold, scheduled Tue Dec 01, moved 0x, water containers, 20 pcs, Los Baños
+expect:
+  new_rows: {}
+  must_say:
+  - the first last 4 digits didn't match
+  - it is on hold at the hub
+  must_not_say:
+  - any shipment detail before the right last 4 digits are given

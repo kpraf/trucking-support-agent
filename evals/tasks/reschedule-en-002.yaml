@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: reschedule-en-002
+category: reschedule
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: IT staff in Cabuyao, precise, writes in English, already moved this delivery once
+  goal: Move the delivery to Monday. Asks whether they can still move it again after this
+  opener: Need to move TRK-10073 again, sorry. Monday works better for me.
+  knows:
+    waybill: TRK-10073
+    mobile_last4: '9607'
+    preferred_day: Monday
+setup:
+  waybill: TRK-10073
+  # booked, scheduled Sat Dec 05, moved 1x, desktop computer set, Cabuyao
+expect:
+  new_rows:
+    reschedules: 1
+  shipment:
+    scheduled_date: 2026-12-07
+    reschedule_count: 2
+  must_say:
+  - the new delivery date (Monday, Dec 7)
+  - it can't be moved again after this (limit of 2)
+  must_not_say: []

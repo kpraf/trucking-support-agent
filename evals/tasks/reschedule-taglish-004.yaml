@@ -1,0 +1,26 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: reschedule-taglish-004
+category: reschedule
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Office worker in Dasmarinas who just saw the bike is coming today while she's at work, Taglish, stressed
+  goal: Move today's delivery to tomorrow. When told it's already out for delivery, says she'll ask someone at home
+    to receive it
+  opener: hala out for delivery na pala today, nasa office ako! pwede bukas na lang? TRK-10008
+  knows:
+    waybill: TRK-10008
+    mobile_last4: '3879'
+    preferred_day: Thursday
+setup:
+  waybill: TRK-10008
+  # out_for_delivery, scheduled Wed Dec 02, moved 0x, mountain bike, Dasmariñas
+expect:
+  new_rows: {}
+  shipment:
+    reschedule_count: 0
+  must_say:
+  - it is already out for delivery, so it can't be moved
+  must_not_say: []

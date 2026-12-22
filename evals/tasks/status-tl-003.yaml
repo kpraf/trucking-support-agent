@@ -1,0 +1,23 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-tl-003
+category: status
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Contractor building a house in Imus, Tagalog, direct and a bit gruff, no po
+  goal: Find out when the GI roofing sheets arrive so the crew can be scheduled
+  opener: Boss, kelan dating ng yero? TRK-10012. May mga trabahador ako na naghihintay.
+  knows:
+    waybill: TRK-10012
+    mobile_last4: '8238'
+setup:
+  waybill: TRK-10012
+  # picked_up, scheduled Sat Dec 05, moved 0x, GI roofing sheets, 1 bundle, Imus
+expect:
+  new_rows: {}
+  must_say:
+  - it has been picked up and is on the way to the hub
+  - the scheduled delivery date (Saturday, Dec 5)
+  must_not_say: []

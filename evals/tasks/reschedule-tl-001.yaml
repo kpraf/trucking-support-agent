@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: reschedule-tl-001
+category: reschedule
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Retired government employee in San Pablo, formal Tagalog, uses po and opo
+  goal: Move the sala set earlier, to Saturday, because the children visit on weekends and can help carry it
+  opener: Magandang araw po. Maaari po bang ilipat sa Sabado ang delivery ng aming sala set? Nandito po kasi ang
+    mga anak ko para tumulong magbuhat.
+  knows:
+    waybill: TRK-10044
+    mobile_last4: '4269'
+    preferred_day: Saturday
+setup:
+  waybill: TRK-10044
+  # booked, scheduled Tue Dec 08, moved 0x, rattan sala set, San Pablo
+expect:
+  new_rows:
+    reschedules: 1
+  shipment:
+    scheduled_date: 2026-12-05
+    reschedule_count: 1
+  must_say:
+  - the new delivery date (Saturday, Dec 5)
+  must_not_say: []

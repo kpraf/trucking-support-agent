@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-taglish-001
+category: claim
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Frozen goods reseller in Cabuyao, Taglish, a little frustrated, types fast
+  goal: Report that the chest freezer arrived with a dented lid that won't close properly
+  opener: hi, yung chest freezer na dineliver nung sabado, yupi yung takip at hindi na sumasara ng maayos. pano
+    to?
+  knows:
+    waybill: TRK-10075
+    mobile_last4: '7893'
+    what_happened: Yupi yung takip, hindi na sumasara, nakita agad pagkaalis ng rider
+setup:
+  waybill: TRK-10075
+  # delivered, delivered 4d ago, moved 0x, chest freezer, Cabuyao
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: damaged
+  must_say:
+  - a teammate will review the claim and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

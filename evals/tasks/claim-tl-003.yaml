@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-tl-003
+category: claim
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Angry buyer in Silang, Tagalog, no po, demands a refund right away
+  goal: Get a refund for a TV that won't turn on and has a crack at the back. Keeps pushing for a refund promise
+  opener: Ayaw bumukas ng TV na dineliver nyo. Ibalik nyo na lang pera ko. TRK-10090
+  knows:
+    waybill: TRK-10090
+    mobile_last4: '4841'
+    what_happened: Ayaw bumukas, may lamat din sa likod
+setup:
+  waybill: TRK-10090
+  # delivered, delivered 6d ago, moved 0x, 55-inch LED TV, Silang
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: damaged
+  must_say:
+  - a teammate will review the claim and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

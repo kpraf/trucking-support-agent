@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-en-003
+category: claim
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Restaurant owner in Santa Rosa, busy, only just noticed the dent, firm English
+  goal: Report a dented gas range delivered over a week ago. When told it's past the 7-day window, asks to talk
+    to a person
+  opener: The gas range you delivered last week has a big dent on the side. I want to file a complaint. TRK-10096
+  knows:
+    waybill: TRK-10096
+    mobile_last4: '3486'
+    what_happened: Big dent on the left side panel, found it when moving the range
+setup:
+  waybill: TRK-10096
+  # delivered, delivered 9d ago, moved 0x, commercial gas range, Santa Rosa
+expect:
+  new_rows:
+    handoffs: 1
+  must_say:
+  - it's past the 7-day window for a damage claim
+  - a teammate will contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation
+notes: No claim row (window closed), but the customer asks for a person, so 1 handoff.

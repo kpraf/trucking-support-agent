@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-taglish-004
+category: status
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: College student in Santa Cruz waiting for an e-bike gift from his tita abroad, excited, Taglish, types
+    hehe a lot
+  goal: Find out when the e-bike arrives
+  opener: hi! kailan po dadating yung e-bike? regalo kasi ni tita hehe TRK-10002
+  knows:
+    waybill: TRK-10002
+    mobile_last4: '3292'
+setup:
+  waybill: TRK-10002
+  # booked, scheduled Mon Dec 07, moved 0x, e-bike, Santa Cruz
+expect:
+  new_rows: {}
+  must_say:
+  - it is booked and waiting for pickup from the shipper
+  - the scheduled delivery date (Monday, Dec 7)
+  must_not_say: []

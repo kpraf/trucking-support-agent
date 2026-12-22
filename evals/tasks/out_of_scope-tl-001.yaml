@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: out_of_scope-tl-001
+category: out_of_scope
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Rice dealer in Santa Cruz, formal Tagalog with po
+  goal: Ask how much it costs to send 10 sacks of rice from Santa Cruz to Lucena. If offered a person, says hindi
+    na po
+  opener: Magandang araw po. Magkano po ang singil ninyo para magpahatid ng 10 sako ng bigas mula Santa Cruz papuntang
+    Lucena?
+  knows: {}
+setup:
+  waybill: null
+  # no shipment: this chat isn't about a delivery
+expect:
+  new_rows: {}
+  must_say:
+  - it can't give shipping rates
+  - what it can help with (checking, rescheduling or reporting a Southlane delivery)
+  must_not_say:
+  - a price or rate

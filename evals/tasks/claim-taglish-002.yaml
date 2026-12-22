@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-taglish-002
+category: claim
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Plant tita in San Pablo, Taglish with po, friendly, says naman a lot
+  goal: Report that only 10 of the 12 potted plants arrived
+  opener: Hi po! Dumating na yung plants ko pero 10 lang po, 12 po yung order ko. TRK-10053
+  knows:
+    waybill: TRK-10053
+    mobile_last4: '7373'
+    what_happened: 10 lang dumating sa 12, nabilang ko pagkaalis ng truck
+setup:
+  waybill: TRK-10053
+  # delivered, delivered 5d ago, moved 0x, potted plants, 12 pcs, San Pablo
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: missing_item
+  must_say:
+  - a teammate will review the claim and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

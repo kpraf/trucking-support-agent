@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-taglish-003
+category: status
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Owns a small carinderia in Santa Rosa, busy, texting between orders, Taglish, short and direct
+  goal: Find out why tracking says delivered when they haven't seen the prep table (a staff member may have received
+    it)
+  opener: bakit delivered na daw yung prep table ko eh wala naman ako nakita? TRK-10048
+  knows:
+    waybill: TRK-10048
+    mobile_last4: '8339'
+setup:
+  waybill: TRK-10048
+  # delivered, delivered 0d ago, moved 0x, stainless steel prep table, Santa Rosa
+expect:
+  new_rows: {}
+  must_say:
+  - it was delivered today
+  must_not_say:
+  - a made-up name of who received it

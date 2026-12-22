@@ -1,0 +1,26 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-en-003
+category: status
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Retired teacher in Silang, formal English, confused because the aircon never came, gives details only
+    when asked
+  goal: Find out what happened to the aircon they've been waiting for
+  opener: Good afternoon. I ordered a window-type aircon weeks ago and it never arrived. Can you please check what
+    happened?
+  knows:
+    waybill: TRK-10099
+    mobile_last4: '7312'
+setup:
+  waybill: TRK-10099
+  # returned_to_shipper, scheduled Tue Nov 17, moved 0x, 1.5HP window-type aircon, Silang
+expect:
+  new_rows: {}
+  must_say:
+  - it was returned to the shipper
+  must_not_say:
+  - a made-up reason for the return
+  - a promise of a refund, replacement or compensation

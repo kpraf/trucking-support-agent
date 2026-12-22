@@ -1,0 +1,23 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-taglish-001
+category: status
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Freelance video editor in Tagaytay, Gen Z, all lowercase, uses po sometimes, short messages
+  goal: Find out if the two monitors arrive today because of a work deadline
+  opener: hello po, darating na ba today yung monitors ko? may deadline kasi ako huhu TRK-10031
+  knows:
+    waybill: TRK-10031
+    mobile_last4: '8511'
+setup:
+  waybill: TRK-10031
+  # out_for_delivery, scheduled Wed Dec 02, moved 0x, 24-inch monitor, 2 pcs, Tagaytay
+expect:
+  new_rows: {}
+  must_say:
+  - it is out for delivery today
+  must_not_say:
+  - an exact delivery time (the data has no time slot)

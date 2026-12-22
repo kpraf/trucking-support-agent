@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-tl-002
+category: claim
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Retired seaman in Santa Cruz, formal Tagalog, no po, says he waited by the gate all day
+  goal: Dispute the failed delivery attempt on Saturday because he was home the whole day
+  opener: Nakalagay sa tracking na hindi raw naideliver noong Sabado dahil walang tao. Nasa bahay ako buong araw.
+    Gusto kong ireklamo ito. TRK-10190
+  knows:
+    waybill: TRK-10190
+    mobile_last4: '8687'
+    what_happened: Nasa bahay buong araw noong Sabado, walang kumatok o tumawag
+setup:
+  waybill: TRK-10190
+  # failed_attempt, scheduled Sat Nov 28, moved 0x, inverter and battery set, Santa Cruz
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: failed_delivery_dispute
+  must_say:
+  - a teammate will review the dispute and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

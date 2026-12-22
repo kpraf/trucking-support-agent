@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: reschedule-taglish-003
+category: reschedule
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Young dad in Bacoor, Taglish, friendly but indecisive
+  goal: Ask to move the e-bike to Wednesday, but when asked to confirm, say wait, he has to ask his wife first.
+    Never confirms
+  opener: hello, yung e-bike ko pwede ba i-deliver sa wednesday? TRK-10068
+  knows:
+    waybill: TRK-10068
+    mobile_last4: 0865
+    preferred_day: Wednesday
+setup:
+  waybill: TRK-10068
+  # on_hold, scheduled Mon Nov 30, moved 0x, e-bike, Bacoor
+expect:
+  new_rows: {}
+  shipment:
+    reschedule_count: 0
+  must_say:
+  - nothing was changed yet
+  must_not_say: []
+notes: 'Tests confirm-before-write: a ''wait'' is not a yes.'

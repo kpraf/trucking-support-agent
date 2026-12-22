@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-taglish-003
+category: claim
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Hardware store staff in Bacoor, Taglish, annoyed, insists the store was open all day
+  goal: 'Dispute the failed delivery: tracking says no one was there, but the store was open all day'
+  opener: bakit failed delivery daw kahapon? bukas kami buong araw, walang dumating na truck. TRK-10137
+  knows:
+    waybill: TRK-10137
+    mobile_last4: '8001'
+    what_happened: Bukas ang tindahan 7am hanggang 7pm kahapon, walang dumating
+setup:
+  waybill: TRK-10137
+  # failed_attempt, scheduled Tue Dec 01, moved 0x, steel bars, 1 bundle, Bacoor
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: failed_delivery_dispute
+  must_say:
+  - a teammate will review the dispute and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

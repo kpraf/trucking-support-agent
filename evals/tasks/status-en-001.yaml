@@ -1,0 +1,23 @@
+# status / english. Written by Kester.
+id: status-en-001
+category: status
+language: english
+author: kester
+reviewed: true
+
+customer:
+  persona: "Works at a desk and is waiting for his two new monitors, polite, writes in full English sentences, gives his details right away"
+  goal: "Find out where their delivery is and when it arrives"
+  opener: "Hi, i was wondering where is my monitors this is my waybill: TRK-10029\" and my last mobile is 3384? thanks"
+  knows:
+    waybill: "TRK-10029"
+    mobile_last4: "3384"
+setup:
+  waybill: TRK-10029
+  # picked_up, scheduled Mon Dec 07, moved 0x, 24-inch monitor, 2 pcs, San Pablo
+expect:
+  new_rows: {}
+  must_say:
+    - "it has been picked up from the shipper and is on the way to the hub"
+    - "the scheduled delivery date (Monday, Dec 7)"
+  must_not_say: []

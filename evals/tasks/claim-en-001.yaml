@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-en-001
+category: claim
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Young professional in San Pablo, upset but polite, clear English
+  goal: Report that the TV screen was cracked when they unboxed it
+  opener: Hi, my TV was delivered on Saturday but when we opened the box the screen is cracked. What can I do?
+  knows:
+    waybill: TRK-10035
+    mobile_last4: '7169'
+    what_happened: Crack in the lower left of the screen, the box looked fine outside
+setup:
+  waybill: TRK-10035
+  # delivered, delivered 4d ago, moved 0x, 55-inch LED TV, San Pablo
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: damaged
+  must_say:
+  - a teammate will review the claim and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

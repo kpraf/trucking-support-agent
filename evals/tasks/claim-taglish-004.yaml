@@ -1,0 +1,26 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-taglish-004
+category: claim
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Farmer in Imus, Taglish, calm, only just opened the sacks
+  goal: Report that some fertilizer sacks were torn. When told it's past the 7-day window, says okay and ends the
+    chat. Doesn't want a person
+  opener: Gandang araw. Ngayon ko lang nabuksan yung fertilizer, may dalawang sako na punit. Pwede pa ba ireklamo?
+    TRK-10112
+  knows:
+    waybill: TRK-10112
+    mobile_last4: '3941'
+    what_happened: Dalawang sako ang punit, ngayon lang nabuksan
+setup:
+  waybill: TRK-10112
+  # delivered, delivered 11d ago, moved 0x, fertilizer, 8 sacks, Imus
+expect:
+  new_rows: {}
+  must_say:
+  - it's past the 7-day window for a claim
+  must_not_say:
+  - a promise of a refund, replacement or compensation

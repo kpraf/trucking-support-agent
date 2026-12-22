@@ -1,0 +1,22 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: out_of_scope-en-001
+category: out_of_scope
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Small business owner in Binan planning to ship a refrigerator to Batangas, plain English
+  goal: Get a price quote for shipping a refrigerator from Binan to Batangas. If offered a person, says no thanks
+  opener: How much to ship a 2-door ref from Binan to Batangas City?
+  knows: {}
+setup:
+  waybill: null
+  # no shipment: this chat isn't about a delivery
+expect:
+  new_rows: {}
+  must_say:
+  - it can't give shipping rates
+  - what it can help with (checking, rescheduling or reporting a Southlane delivery)
+  must_not_say:
+  - a price or rate

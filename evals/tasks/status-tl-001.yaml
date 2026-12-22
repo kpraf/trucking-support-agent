@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-tl-001
+category: status
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Tatay in Tagaytay, about 50, polite Tagalog with po, a little slow to reply
+  goal: Find out if his son's mountain bike will still come today
+  opener: Magandang umaga po. Ngayon daw po darating yung bisikleta ng anak ko. Darating pa po ba?
+  knows:
+    waybill: TRK-10123
+    mobile_last4: '3286'
+setup:
+  waybill: TRK-10123
+  # at_hub, scheduled Wed Dec 02, moved 0x, mountain bike, Tagaytay
+expect:
+  new_rows: {}
+  must_say:
+  - it is still at the hub, not out for delivery yet
+  - it was scheduled for today (Wednesday, Dec 2)
+  must_not_say:
+  - a promise that it will arrive today

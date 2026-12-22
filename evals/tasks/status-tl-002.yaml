@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-tl-002
+category: status
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Lola who sells ice candy in Tagaytay, types slowly in Tagalog, uses po, sometimes all caps
+  goal: Find out why the chest freezer didn't arrive yesterday
+  opener: MAGANDANG HAPON PO. BAKIT PO HINDI DUMATING KAHAPON ANG FREEZER KO
+  knows:
+    waybill: TRK-10079
+    mobile_last4: 0648
+setup:
+  waybill: TRK-10079
+  # failed_attempt, scheduled Tue Dec 01, moved 0x, chest freezer, Tagaytay
+expect:
+  new_rows: {}
+  must_say:
+  - a delivery was attempted yesterday but not completed
+  - it can be rescheduled to another day
+  must_not_say:
+  - a made-up reason for the failed attempt

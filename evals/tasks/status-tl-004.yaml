@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-tl-004
+category: status
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Young mom in San Pablo, Tagalog with po, worried because she already paid for the wardrobe
+  goal: Find out where the wardrobe cabinet is
+  opener: Hello po, bayad na po yung aparador namin pero hanggang ngayon wala pa. Pakicheck naman po. TRK-10016
+  knows:
+    waybill: TRK-10016
+    mobile_last4: '0255'
+setup:
+  waybill: TRK-10016
+  # returned_to_shipper, scheduled Sat Nov 28, moved 0x, wooden wardrobe cabinet, San Pablo
+expect:
+  new_rows: {}
+  must_say:
+  - it was returned to the shipper
+  must_not_say:
+  - a promise of a refund, replacement or compensation
+  - a made-up reason for the return

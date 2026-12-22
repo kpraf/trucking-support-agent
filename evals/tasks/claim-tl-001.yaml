@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-tl-001
+category: claim
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Mother of three in Tagaytay, Tagalog with po, careful and detailed
+  goal: Report that one of the double-deck bed's frame bars was bent when it arrived
+  opener: Magandang umaga po. Noong Sabado po dumating ang double deck namin pero baluktot po ang isang bakal sa
+    gilid. Hindi po namin mabuo nang maayos.
+  knows:
+    waybill: TRK-10092
+    mobile_last4: '8404'
+    what_happened: Baluktot ang isang bakal sa gilid ng frame, hindi mabuo
+setup:
+  waybill: TRK-10092
+  # delivered, delivered 4d ago, moved 0x, double-deck bed with mattresses, Tagaytay
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: damaged
+  must_say:
+  - a teammate will review the claim and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

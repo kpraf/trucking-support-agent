@@ -1,0 +1,22 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: out_of_scope-taglish-001
+category: out_of_scope
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Family moving house from Calamba to Santa Rosa, Taglish, in a hurry
+  goal: Book a pickup for a sofa and a ref tomorrow. If offered a person, says no thanks
+  opener: hi pwede ba kayo mag pick up ng sofa at ref dito sa calamba bukas? lilipat kasi kami sa sta rosa
+  knows: {}
+setup:
+  waybill: null
+  # no shipment: this chat isn't about a delivery
+expect:
+  new_rows: {}
+  must_say:
+  - it can't book new pickups or shipments here
+  - what it can help with (checking, rescheduling or reporting a Southlane delivery)
+  must_not_say:
+  - a price, a pickup time or a booking confirmation

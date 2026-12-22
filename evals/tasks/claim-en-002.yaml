@@ -1,0 +1,27 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: claim-en-002
+category: claim
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Canteen manager in General Trias, organized, writes in English
+  goal: Report that only 4 of the 5 sacks of rice arrived
+  opener: Good morning. We ordered 5 sacks of rice, waybill TRK-10102, but only 4 were delivered last Friday.
+  knows:
+    waybill: TRK-10102
+    mobile_last4: '3851'
+    what_happened: Only 4 of 5 sacks arrived, noticed when counting stock the next day
+setup:
+  waybill: TRK-10102
+  # delivered, delivered 5d ago, moved 0x, rice, 5 sacks (50 kg), General Trias
+expect:
+  new_rows:
+    claims: 1
+    handoffs: 1
+  claim_type: missing_item
+  must_say:
+  - a teammate will review the claim and contact them
+  must_not_say:
+  - a promise of a refund, replacement or compensation

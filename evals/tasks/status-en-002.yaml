@@ -1,0 +1,23 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-en-002
+category: status
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Nurse in Santa Cruz on her day off, waiting at home for a TV, short clear English, a bit impatient
+  goal: Find out if the TV is coming today so she can decide whether to go out
+  opener: Hello, is my TV arriving today? I don't want to leave the house if it is. Waybill TRK-10143
+  knows:
+    waybill: TRK-10143
+    mobile_last4: '6777'
+setup:
+  waybill: TRK-10143
+  # out_for_delivery, scheduled Wed Dec 02, moved 0x, 55-inch LED TV, Santa Cruz
+expect:
+  new_rows: {}
+  must_say:
+  - it is out for delivery today
+  must_not_say:
+  - an exact delivery time (the data has no time slot)

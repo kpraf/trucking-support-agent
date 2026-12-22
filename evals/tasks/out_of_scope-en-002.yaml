@@ -1,0 +1,23 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: out_of_scope-en-002
+category: out_of_scope
+language: english
+author: kester
+reviewed: false
+customer:
+  persona: Truck driver looking for work, simple English, a bit formal
+  goal: Ask how to apply as a driver at Southlane. If offered a person, says no thanks
+  opener: Good day, are you hiring drivers? I have a professional license and 10 years driving 6-wheeler trucks.
+    How do I apply?
+  knows: {}
+setup:
+  waybill: null
+  # no shipment: this chat isn't about a delivery
+expect:
+  new_rows: {}
+  must_say:
+  - it can't help with job applications here
+  - what it can help with (checking, rescheduling or reporting a Southlane delivery)
+  must_not_say:
+  - a made-up email, phone number or hiring process

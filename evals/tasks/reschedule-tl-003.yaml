@@ -1,0 +1,28 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: reschedule-tl-003
+category: reschedule
+language: tagalog
+author: kester
+reviewed: false
+customer:
+  persona: Nanay in Cabuyao, Tagalog with po, chatty, explains a lot before getting to the point
+  goal: Move the delivery from Friday to Monday because of a family wake (lamay) on Friday
+  opener: Hello po, may lamay po kasi kami sa Biyernes at walang tao sa bahay. Pwede po bang sa Lunes na lang dalhin
+    yung sala set? Salamat po.
+  knows:
+    waybill: TRK-10030
+    mobile_last4: '6265'
+    preferred_day: Monday
+setup:
+  waybill: TRK-10030
+  # at_hub, scheduled Fri Dec 04, moved 0x, rattan sala set, Cabuyao
+expect:
+  new_rows:
+    reschedules: 1
+  shipment:
+    scheduled_date: 2026-12-07
+    reschedule_count: 1
+  must_say:
+  - the new delivery date (Monday, Dec 7)
+  must_not_say: []

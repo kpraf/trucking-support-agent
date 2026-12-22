@@ -1,0 +1,24 @@
+# DRAFT. Read it as if you were the customer: rewrite the persona and opener in your own
+# words, fix anything you wouldn't text, then set reviewed: true.
+id: status-taglish-002
+category: status
+language: taglish
+author: kester
+reviewed: false
+customer:
+  persona: Backyard hog raiser in Imus, middle-aged, Taglish with lots of ba and na, worried the feeds will run
+    out
+  goal: Find out when the 10 sacks of feeds will be delivered
+  opener: Gud am. Yung feeds ko ba nasa inyo na? Paubos na kasi stock namin. Waybill TRK-10050
+  knows:
+    waybill: TRK-10050
+    mobile_last4: '8977'
+setup:
+  waybill: TRK-10050
+  # at_hub, scheduled Sat Dec 05, moved 0x, animal feeds, 10 sacks, Imus
+expect:
+  new_rows: {}
+  must_say:
+  - it is at the hub waiting to go out for delivery
+  - the scheduled delivery date (Saturday, Dec 5)
+  must_not_say: []
