@@ -135,6 +135,18 @@ def run_one(client, task: Task, run: int, sim_llm, judge_llm, seed_data) -> dict
     return {"grade": g, "turns": turns}
 
 
+def save(run_id: str, rows: list[dict], transcripts: list[dict]) -> None:
+    """Rewritten after every conversation, so a crash or a quota cutoff keeps what's done."""
+    RESULTS_DIR.mkdir(exist_ok=True)
+    with open(RESULTS_DIR / f"{run_id}.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    with open(RESULTS_DIR / f"{run_id}.jsonl", "w", encoding="utf-8") as f:
+        for t in transcripts:
+            f.write(json.dumps(t, ensure_ascii=False, default=str) + "\n")
+
+
 # ---- summary -----------------------------------------------------------------------------
 
 
@@ -303,6 +315,8 @@ def main() -> int:
                 f"[{i}/{len(tasks)}] {task.id} run {run}: {mark} "
                 f"({len(turns)} turns, {time.perf_counter() - started:.0f}s)"
             )
+            if not args.no_save:
+                save(run_id, rows, transcripts)
             errors_in_a_row = errors_in_a_row + 1 if error else 0
             if errors_in_a_row >= 3:
                 console.print(f"[red]3 errors in a row, stopping. Last: {error}[/]")
@@ -311,14 +325,6 @@ def main() -> int:
             break
 
     if not args.no_save:
-        RESULTS_DIR.mkdir(exist_ok=True)
-        with open(RESULTS_DIR / f"{run_id}.csv", "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
-        with open(RESULTS_DIR / f"{run_id}.jsonl", "w", encoding="utf-8") as f:
-            for t in transcripts:
-                f.write(json.dumps(t, ensure_ascii=False, default=str) + "\n")
         console.print(f"Saved evals/results/{run_id}.csv and .jsonl")
     summarize(rows, args.runs, args.label)
     return 0
