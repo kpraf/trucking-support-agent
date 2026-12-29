@@ -106,7 +106,7 @@
   .hero-copy {
     position: absolute;
     left: var(--gutter);
-    top: calc(50% - 112 * var(--u));
+    top: calc(50% - 174 * var(--u));
   }
   .hero-line {
     width: calc(76 * var(--u));

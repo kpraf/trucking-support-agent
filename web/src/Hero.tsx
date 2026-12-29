@@ -39,7 +39,7 @@ export default function Hero({ onChat, onTrack }: Props) {
 
   return (
     <header>
-      <div className="hero-card relative isolate flex min-h-[calc(100svh-40px)] flex-col overflow-hidden gutter bg-[#1d3850] pt-5 pb-26 md:pb-10 text-white lg:min-h-0 lg:p-0">
+      <div className="hero-card relative isolate flex min-h-[calc(100svh-40px)] flex-col overflow-hidden gutter bg-[#1d3850] pt-5 pb-26 text-white lg:min-h-0 lg:p-0">
         <img
           src={photo}
           alt="White delivery truck on a lakeside highway with a mountain behind it"
@@ -89,7 +89,11 @@ export default function Hero({ onChat, onTrack }: Props) {
             <br />
             sa Laguna at Cavite,
             <br />
-            <span className="text-brand">dumarating sa oras.</span>
+            <span className="text-brand">
+              dumarating
+              <br />
+              sa tamang oras.
+            </span>
           </h1>
           <p className="hero-sub mt-4 text-base leading-snug text-white/95 sm:text-lg">
             Track your delivery or chat with our AI support
