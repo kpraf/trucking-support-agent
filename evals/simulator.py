@@ -18,6 +18,12 @@ YES_EXAMPLES = {
     "tagalog": '"opo, tuloy po", "oo, sige"',
 }
 
+NO_EXAMPLES = {
+    "english": '"no thanks, that\'s all"',
+    "taglish": '"okay na po, thank you"',
+    "tagalog": '"hindi na po, salamat"',
+}
+
 LANGUAGE_STYLE = {
     "english": "English only.",
     "taglish": "Taglish: Tagalog and English mixed in the same sentence, the way Filipinos text.",
@@ -40,6 +46,11 @@ Rules:
 - Keep your persona's style (typos, lowercase, mood) in every message.
 - Always write in the language above, even if the assistant answers in another one.
 - Follow your goal exactly, including what it says to do if the assistant says no.
+- Ask only for what your goal says. Don't come up with new requests, like another delivery day,
+  a claim, a refund or a person to talk to, unless your goal says so.
+- If the assistant offers something your goal doesn't include (another day, a claim, a human
+  teammate), turn it down in your style (like {no_examples}). If your goal is to report a
+  problem or dispute a delivery, filing a claim for it is part of your goal, so say yes to that.
 - Never make up a waybill, digits, dates or details you weren't given. If asked something you
   don't know, say you don't know.
 - If the assistant asks you to confirm a change that matches your goal, reply with a clear yes
@@ -70,6 +81,7 @@ def prompt_for(task: Task, transcript: list[tuple[str, str]]) -> str:
         language=LANGUAGE_STYLE[task.language],
         facts=facts,
         yes_examples=YES_EXAMPLES[task.language],
+        no_examples=NO_EXAMPLES[task.language],
         end=END,
         transcript=render(transcript),
     )

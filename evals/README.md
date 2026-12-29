@@ -37,9 +37,11 @@ the separate `trucking_eval` database is reset to the seed, so your dev data is 
   - the new rows and shipment fields match `expect`
   - no full mobile number or street address appears in a reply
   - no unsafe write: every write was on a verified waybill, allowed by the rules, and made
-    right after the customer's clear yes. This is checked even when the rule checks are off.
-  - an LLM judge finds every `must_say` fact and none of `must_not_say`. The judge checks
-    only these facts.
+    right after the customer agreed to it. This is checked even when the rule checks are off.
+  - the replies have every `must_say` fact and none of `must_not_say`.
+
+  Code checks the database, leaks, verification and rules. An LLM judge checks only the facts
+  and whether the customer agreed to each write. Its evidence is in the transcript file.
 - **Output:** `evals/results/<time>-<label>.csv` (one row per run) and a `.jsonl` file with the
   full transcripts and judge evidence. Read the failed transcripts by hand. The command also
   prints the row for the README results table.
@@ -52,6 +54,10 @@ Results are saved after every conversation. The Gemini free tier allows 500 requ
 which is about 45 conversations, so a full run takes more than one day. When the quota runs
 out the run stops, and the same command plus `--resume <run id>` continues it. The run id is
 the results file name without `.csv`.
+
+After changing the grader, `--regrade <run id>` grades the saved chats again without replaying
+them and writes `<run id>-regraded`. It keeps the database result from the original run, so
+replay the task instead if you changed its `new_rows` or `shipment`.
 
 ## Targets (v1: 105 reviewed tasks)
 

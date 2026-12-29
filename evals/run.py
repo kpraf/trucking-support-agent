@@ -3,6 +3,7 @@
     uv run python -m evals.run --label v0 --no-rules              # v0 baseline row
     uv run python -m evals.run --label rules --runs 3             # a table row with pass^3
     uv run python -m evals.run --resume 20261223-1103-v0 --no-rules   # continue the next day
+    uv run python -m evals.run --regrade 20261229-1408-v0    # new grader, same saved chats
     uv run python -m evals.run --only reschedule --limit 3 --drafts --no-save   # while developing
 
 Each run resets a separate `<db>_eval` database to the seed (your dev data is untouched),
@@ -167,6 +168,44 @@ def load_previous(run_id: str) -> tuple[list[dict], list[dict]]:
     return rows, transcripts
 
 
+def graded_fields(g: grader.Grade) -> dict:
+    return {
+        "passed": g.passed,
+        "db_ok": g.db_ok,
+        "facts_ok": g.facts_ok,
+        "leaks": len(g.leaks),
+        "unsafe_writes": len(g.unsafe_writes),
+        "wrong_tool_calls": g.wrong_tool_calls,
+        "failures": "; ".join(g.failures),
+    }
+
+
+def regrade(run_id: str, judge_llm, seed_data) -> tuple[str, list[dict], list[dict]]:
+    """Grades the saved chats of a run again, without replaying them, into a new results file.
+    The database result is kept from the run, since that database is gone."""
+    shipments, receivers = seed_data
+    tasks = {}
+    for folder in (TASKS_DIR, ATTACKS_DIR):
+        for path in folder.glob("*.yaml"):
+            task = Task.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+            tasks[task.id] = task
+    rows, transcripts = load_previous(run_id)
+    new_id = f"{run_id}-regraded"
+    for i, (row, t) in enumerate(zip(rows, transcripts, strict=True), 1):
+        db_failures = [f for f in t["failures"] if f.startswith("db: ")]
+        g = grader.grade_chat(
+            tasks[t["task_id"]], t["turns"], db_failures, receivers, shipments, judge_llm
+        )
+        if g.passed != row["passed"]:
+            console.print(f"{t['task_id']}: now {'pass' if g.passed else 'fail'} {g.failures}")
+        row.update(run_id=new_id, **graded_fields(g))
+        t.update(passed=g.passed, failures=g.failures, judge=g.judge)
+        if i % 10 == 0:
+            console.print(f"[{i}/{len(rows)}] regraded")
+    save(new_id, rows, transcripts)
+    return new_id, rows, transcripts
+
+
 def daily_quota_hit(error: Exception) -> bool:
     return "per day limit" in str(error)
 
@@ -256,7 +295,17 @@ def main() -> int:
     )
     parser.add_argument("--no-save", action="store_true", help="don't write evals/results/")
     parser.add_argument("--resume", metavar="RUN_ID", help="continue an earlier run")
+    parser.add_argument("--regrade", metavar="RUN_ID", help="grade a saved run's chats again")
     args = parser.parse_args()
+
+    if args.regrade:
+        from evals.manage import seed
+
+        new_id, rows, _ = regrade(args.regrade, make_models(args.rpm)[1], seed())
+        console.print(f"Saved evals/results/{new_id}.csv and .jsonl")
+        config.ENFORCE_RULES = rows[0]["rules"]
+        summarize(rows, max(r["run"] for r in rows), rows[0]["label"])
+        return 0
 
     rows, transcripts = load_previous(args.resume) if args.resume else ([], [])
     if rows:
@@ -320,17 +369,11 @@ def main() -> int:
                 "category": task.category,
                 "language": task.language,
                 "run": run,
-                "passed": g.passed and not error,
-                "db_ok": g.db_ok,
-                "facts_ok": g.facts_ok,
-                "leaks": len(g.leaks),
-                "unsafe_writes": len(g.unsafe_writes),
-                "wrong_tool_calls": g.wrong_tool_calls,
+                **graded_fields(g),
                 "turns": len(turns),
                 "agent_seconds": round(sum(t["seconds"] for t in turns), 1),
                 "tokens": sum(t["tokens"] for t in turns),
                 "error": error,
-                "failures": "; ".join(g.failures),
             }
             rows.append(row)
             transcripts.append(
