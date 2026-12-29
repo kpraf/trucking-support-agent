@@ -150,6 +150,27 @@
   }
 }
 
+/* The chat window grows out of the round button, and each message slides in. */
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+.chat-in {
+  animation: chat-in 0.22s ease-out;
+}
+.chat-pop {
+  transform-origin: bottom right;
+  animation: chat-pop 0.2s ease-out;
+}
+
 @keyframes typing {
   0%,
   60%,

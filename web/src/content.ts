@@ -12,7 +12,7 @@ export const STATS = [
 
 export const TRY_IT = [
   {
-    label: `${DEMO.waybill} + ${DEMO.last4}`,
+    label: "Track the demo delivery",
     text: `nasan na po yung ${DEMO.waybill}? ${DEMO.last4} po`,
   },
   { label: "Try a wrong number", text: `${DEMO.waybill} po, 0000` },
@@ -22,10 +22,17 @@ export const TRY_IT = [
   },
 ];
 
-export const QUICK_REPLIES = [
-  { label: "Track another", text: "I want to track another delivery." },
+const REPLIES = [
   { label: "Reschedule", text: "Pwede po bang ilipat yung delivery sa ibang araw?" },
   { label: "Report a problem", text: "May problema po sa delivery ko." },
+];
+export const START_REPLIES = [
+  { label: "Track delivery", text: "Gusto ko po sanang i-track yung delivery ko." },
+  ...REPLIES,
+];
+export const QUICK_REPLIES = [
+  { label: "Track another", text: "I want to track another delivery." },
+  ...REPLIES,
 ];
 
 export const RULES = [

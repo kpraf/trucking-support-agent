@@ -3,15 +3,17 @@ import {
   ChevronDown,
   MapPin,
   Package,
+  SendHorizontal,
   ShieldCheck,
   Sofa,
   TriangleAlert,
 } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 
+import agent from "./assets/agent.svg";
 import sofa from "./assets/sofa.webp";
 import warehouse from "./assets/warehouse.webp";
-import { FAQ, REPO } from "./content.ts";
+import { DEMO, FAQ, REPO, TRY_IT } from "./content.ts";
 import { Logo } from "./Hero.tsx";
 
 const heading = "text-3xl font-bold tracking-tight sm:text-[36px] sm:leading-[1.08]";
@@ -139,6 +141,83 @@ export function Services({ onChat }: { onChat: () => void }) {
           title="Big and bulky items"
           text="Refs, sofas, dining sets, cement, steel bars."
         />
+      </div>
+    </section>
+  );
+}
+
+/** Sample messages. Each one opens the chat and sends itself. */
+export function TryIt(props: {
+  busy: boolean;
+  onChat: () => void;
+  onSay: (text: string) => void;
+  onHood: () => void;
+}) {
+  return (
+    <section id="demo" className="gutter section-top section-bottom bg-[#dde5ef]">
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p className="text-sm font-medium text-muted">/ Try our AI support</p>
+          <h2 className={`mt-2 ${heading}`}>Chat in the language you actually use.</h2>
+        </div>
+        <button type="button" onClick={props.onChat} className={chatButton}>
+          Chat with us
+        </button>
+      </div>
+
+      <div className="mt-8 grid gap-4 lg:grid-cols-[3fr_2fr]">
+        <div className="rounded-[20px] bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xl font-bold tracking-tight">Pick a message to send</h3>
+            <span className="rounded-full bg-brand/15 px-3.5 py-1.5 text-sm font-semibold text-[#8f3a05]">
+              Demo: fake data
+            </span>
+          </div>
+          <p className="mt-2 text-muted">
+            These use waybill {DEMO.waybill} and last 4 digits {DEMO.last4}.
+          </p>
+          <ul className="mt-6 space-y-5">
+            {TRY_IT.map((t) => (
+              <li key={t.label}>
+                <button
+                  type="button"
+                  disabled={props.busy}
+                  onClick={() => props.onSay(t.text)}
+                  className="group block w-full text-left disabled:opacity-50"
+                >
+                  <span className="text-sm font-semibold text-muted">{t.label}</span>
+                  <span className="mt-1.5 flex items-center gap-3">
+                    <span className="rounded-[20px] rounded-br-md bg-brand-deep px-4 py-2.5 text-white transition group-hover:brightness-110">
+                      {t.text}
+                    </span>
+                    <SendHorizontal
+                      className="size-5 shrink-0 text-brand-deep transition group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex flex-col items-start justify-between gap-8 rounded-[20px] bg-charcoal p-6 text-white">
+          <img src={agent} alt="" className="size-16" />
+          <div>
+            <h3 className="text-xl font-bold tracking-tight">See what it does behind the chat</h3>
+            <p className="mt-2 leading-relaxed text-white/75">
+              The chat has an &quot;Under the hood&quot; switch. Turn it on to see every tool call
+              the AI makes, and what the rule checks allowed or blocked.
+            </p>
+            <button
+              type="button"
+              onClick={props.onHood}
+              className="mt-5 rounded-full border-[1.5px] border-white/40 px-6 py-3 font-semibold transition hover:bg-white hover:text-ink"
+            >
+              Open the chat with it on
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

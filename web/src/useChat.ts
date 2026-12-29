@@ -3,8 +3,8 @@ import { useCallback, useRef, useState } from "react";
 import { type ChatReply, sendChat, type ToolCall } from "./api.ts";
 
 export type Message =
-  | { id: number; from: "customer"; text: string }
-  | { id: number; from: "agent"; text: string; calls: ToolCall[]; seconds: number }
+  | { id: number; at: number; from: "customer"; text: string }
+  | { id: number; at: number; from: "agent"; text: string; calls: ToolCall[]; seconds: number }
   | { id: number; from: "error"; retry: string };
 
 export function useChat() {
@@ -34,6 +34,7 @@ export function useChat() {
       setHandedOff(reply.handed_off);
       add({
         id: nextId.current++,
+        at: Date.now(),
         from: "agent",
         text: reply.reply,
         calls: reply.tool_calls,
@@ -52,7 +53,7 @@ export function useChat() {
       if (!message || sending.current) return;
       setMessages((all) => [
         ...all.filter((m) => m.from !== "error"),
-        { id: nextId.current++, from: "customer", text: message },
+        { id: nextId.current++, at: Date.now(), from: "customer", text: message },
       ]);
       void deliver(message);
     },
