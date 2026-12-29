@@ -12,7 +12,22 @@ def client(seeded):
 
 
 def test_health(client):
-    assert client.get("/health").json()["status"] == "ok"
+    body = client.get("/health").json()
+    assert body["status"] == "ok" and body["rules_on"] is True
+
+
+def test_the_waybill_shown_on_the_website_works_on_any_day():
+    """web/src/content.ts tells visitors to try TRK-10006 with 6548."""
+    from datetime import date
+
+    from app.db.seed import generate
+
+    for today in (date(2026, 12, 2), date(2026, 12, 29), date(2027, 3, 15)):
+        data = generate(today, 42)
+        s = next(s for s in data.shipments if s["waybill"] == "TRK-10006")
+        receiver = next(r for r in data.receivers if r["id"] == s["receiver_id"])
+        assert receiver["mobile"].endswith("6548") and s["status"] == "at_hub"
+        assert s["reschedule_count"] < 2  # so visitors can try a reschedule too
 
 
 def test_get_shipment(client, seeded):

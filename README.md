@@ -48,17 +48,25 @@ Real runs of the CLI on Gemini (`gemini-3.5-flash-lite`), tool calls shown. Data
 
 ## Running locally
 
-Needs [uv](https://docs.astral.sh/uv/) and Docker.
+Needs [uv](https://docs.astral.sh/uv/), Docker and Node 22+.
 
 ```bash
 cp .env.example .env
 docker compose up -d                       # Postgres 16 on localhost:5433
 uv sync                                    # Python 3.12 + dependencies
 uv run python -m app.db.seed               # reset and seed ~200 fake shipments
-uv run uvicorn app.api.main:app --reload
+npm --prefix web ci && npm --prefix web run build   # the website
+uv run uvicorn app.api.main:app --port 8010
 ```
 
-Then open http://localhost:8000/dev/shipments/TRK-10001 (or `/docs` for all routes).
+Then open http://localhost:8010. Try waybill `TRK-10006` with last 4 digits `6548`. The panel beside
+the chat shows every tool call the agent makes and what the rule checks said. Chatting needs a
+Gemini API key (see below).
+
+Delivery dates are set when you seed, so run the seed again if the demo is a few days old. API
+routes are listed at `/docs`, and http://localhost:8010/dev/shipments/TRK-10001 shows raw data.
+
+To work on the website, keep the API running and start `npm --prefix web run dev` (port 5173).
 
 The seed is deterministic: the same `--today` and `--seed` always give the same data, e.g.
 `uv run python -m app.db.seed --today 2026-12-02 --seed 42`. Set `APP_TODAY` in `.env` to pin
@@ -80,5 +88,5 @@ Rule checks run in Python before tools touch data (`app/rules`). `ENFORCE_RULES=
 them off, and `PROMPT_VERSION=v0` brings back the first prompt. Both are only for measuring the
 baseline (see `evals/README.md`).
 
-Tests: `uv run pytest`. The API tests use a separate `trucking_test` database and are skipped
+Tests: `uv run pytest` and `npm --prefix web test`. The API tests use a separate `trucking_test` database and are skipped
 when Postgres isn't running.

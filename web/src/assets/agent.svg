@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="24" fill="#f97807"/>
+  <!-- mirrors -->
+  <rect x="6.8" y="17" width="3" height="8" rx="1.5" fill="#fff"/>
+  <rect x="38.2" y="17" width="3" height="8" rx="1.5" fill="#fff"/>
+  <!-- truck cab that is also a chat bubble -->
+  <path fill="#fff" d="M18 9.5h12a6.5 6.5 0 0 1 6.5 6.5v13.5A6.5 6.5 0 0 1 30 36h-7.5l-6.2 5.3c-.8.7-2 .1-2-1V35.2a6.5 6.5 0 0 1-2.8-5.7V16A6.5 6.5 0 0 1 18 9.5Z"/>
+  <!-- windshield with eyes -->
+  <rect x="14.5" y="14" width="19" height="10.5" rx="4" fill="#2b2d31"/>
+  <rect x="18.4" y="17" width="3" height="4.5" rx="1.5" fill="#fff"/>
+  <rect x="26.6" y="17" width="3" height="4.5" rx="1.5" fill="#fff"/>
+  <!-- grille smile and headlights -->
+  <path d="M20.2 29.3c1.1 1.2 2.4 1.7 3.8 1.7s2.7-.5 3.8-1.7" fill="none" stroke="#2b2d31" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="15.7" cy="29.5" r="1.5" fill="#f97807"/>
+  <circle cx="32.3" cy="29.5" r="1.5" fill="#f97807"/>
+</svg>

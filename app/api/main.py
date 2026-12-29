@@ -3,10 +3,12 @@
 import uuid
 from datetime import date, datetime
 from functools import cache
+from pathlib import Path
 from typing import Annotated, Any
 
 import psycopg
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import AfterValidator, BaseModel, Field
 
 from app import config
@@ -102,8 +104,18 @@ def chat(body: ChatIn, graph: Annotated[Any, Depends(get_graph)]):
 @app.get("/health")
 def health(conn: Conn):
     conn.execute("SELECT 1")
-    return {"status": "ok", "today": config.today().isoformat(), "env": config.APP_ENV}
+    return {
+        "status": "ok",
+        "today": config.today().isoformat(),
+        "env": config.APP_ENV,
+        "rules_on": config.ENFORCE_RULES,
+    }
 
 
 if config.APP_ENV != "prod":
     app.include_router(dev)
+
+# The website, once it's built (cd web && npm run build). Last, so it never hides a route.
+WEB_DIST = Path(__file__).parents[2] / "web" / "dist"
+if WEB_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")

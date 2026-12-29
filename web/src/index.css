@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-page: #ebf0f7;
+  --color-ink: #16181d;
+  --color-muted: #5b6472;
+  --color-charcoal: #2b2d31;
+  --color-brand: #f97807;
+  --color-brand-deep: #c2500a; /* small white text on orange stays readable */
+  --color-ok: #2a9d8f;
+  --color-blocked: #d64545;
+}
+
+/* One side margin and one gap between sections, used by the whole page (hero included). */
+:root {
+  --gutter: max(20px, 4.59vw, (100vw - 1900px) / 2);
+  --section: clamp(64px, 6.5vw, 112px);
+}
+@utility gutter {
+  padding-inline: var(--gutter);
+}
+@utility section-top {
+  padding-top: var(--section);
+}
+@utility section-bottom {
+  padding-bottom: var(--section);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* The hero is the approved picture rebuilt as real elements, edge to edge. On wide screens
+   every size is measured against that picture (1635 x 810): --u is one of its pixels, scaled so
+   the hero fits the window. --bar is the strip above it. */
+@media (min-width: 1024px) {
+  .hero-card {
+    --bar: 40px;
+    --u: max(0.62px, min(100vw / 1635, (100svh - var(--bar)) / 810));
+    position: relative;
+    height: clamp(810 * var(--u), 100svh - var(--bar), 1010 * var(--u));
+  }
+  .hero-logo {
+    position: absolute;
+    left: var(--gutter);
+    top: calc(26 * var(--u));
+    gap: calc(17 * var(--u));
+  }
+  .hero-logo svg {
+    width: calc(74 * var(--u));
+    height: calc(68 * var(--u));
+  }
+  .hero-logo span {
+    font-size: calc(27 * var(--u));
+    line-height: calc(27 * var(--u));
+  }
+  .hero-nav {
+    position: absolute;
+    left: 50%;
+    top: calc(60 * var(--u));
+    transform: translate(-50%, -50%);
+    gap: calc(42 * var(--u));
+    font-size: max(14px, 18.5 * var(--u));
+  }
+  .hero-chat {
+    position: absolute;
+    right: var(--gutter);
+    top: calc(35 * var(--u));
+    width: max(136px, 168 * var(--u));
+    height: max(40px, 50 * var(--u));
+    gap: calc(9 * var(--u));
+    font-size: max(13px, 16 * var(--u));
+  }
+  .hero-chat svg {
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+  .hero-copy {
+    position: absolute;
+    left: var(--gutter);
+    top: calc(50% - 112 * var(--u));
+  }
+  .hero-line {
+    width: calc(76 * var(--u));
+    height: calc(5 * var(--u));
+  }
+  .hero-title {
+    margin-top: calc(24 * var(--u));
+    font-size: calc(61 * var(--u));
+    line-height: calc(62 * var(--u));
+  }
+  .hero-sub {
+    margin-top: calc(19 * var(--u));
+    font-size: max(15px, 20.5 * var(--u));
+    line-height: 1.4;
+  }
+  .hero-track {
+    position: absolute;
+    left: var(--gutter);
+    top: calc(50% + 208 * var(--u));
+    width: calc(540 * var(--u));
+    height: calc(62 * var(--u));
+  }
+  .hero-track > svg {
+    left: calc(24 * var(--u));
+    width: calc(27 * var(--u));
+    height: calc(27 * var(--u));
+  }
+  .hero-track input {
+    padding-left: calc(66 * var(--u));
+    font-size: max(13px, 17 * var(--u));
+  }
+  .hero-track button {
+    width: calc(138 * var(--u));
+    gap: calc(11 * var(--u));
+    border-radius: calc(13 * var(--u)) calc(31 * var(--u)) calc(31 * var(--u)) calc(13 * var(--u));
+    font-size: calc(20 * var(--u));
+  }
+  .hero-track button svg {
+    width: calc(19 * var(--u));
+    height: calc(19 * var(--u));
+  }
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.typing span {
+  animation: typing 1.2s infinite;
+}
+.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
