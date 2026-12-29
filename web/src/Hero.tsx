@@ -1,5 +1,5 @@
 import { ArrowRight, MessageCircleMore, Package } from "lucide-react";
-import { type FormEvent, type Ref, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import photo from "./assets/hero.webp";
 
@@ -27,9 +27,9 @@ const NAV = [
   ["FAQ", "#faq"],
 ];
 
-type Props = { ref: Ref<HTMLElement>; onChat: () => void; onTrack: (waybill: string) => void };
+type Props = { onChat: () => void; onTrack: (waybill: string) => void };
 
-export default function Hero({ ref, onChat, onTrack }: Props) {
+export default function Hero({ onChat, onTrack }: Props) {
   const [waybill, setWaybill] = useState("");
 
   function submit(e: FormEvent) {
@@ -38,15 +38,15 @@ export default function Hero({ ref, onChat, onTrack }: Props) {
   }
 
   return (
-    <header ref={ref}>
-      <div className="hero-card relative isolate flex min-h-[calc(100svh-40px)] flex-col overflow-hidden gutter bg-[#1d3850] pt-5 pb-10 text-white lg:min-h-0 lg:p-0">
+    <header>
+      <div className="hero-card relative isolate flex min-h-[calc(100svh-40px)] flex-col overflow-hidden gutter bg-[#1d3850] pt-5 pb-26 md:pb-10 text-white lg:min-h-0 lg:p-0">
         <img
           src={photo}
-          alt="White delivery truck on a highway with Mount Makiling behind it"
-          width={1635}
-          height={810}
+          alt="White delivery truck on a lakeside highway with a mountain behind it"
+          width={2200}
+          height={1090}
           fetchPriority="high"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[78%_50%] lg:object-center"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_50%] lg:object-[35%_50%]"
         />
         {/* phones and tablets: darken the photo so the text over it stays readable */}
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-[#0f2436]/80 via-[#0f2436]/25 to-[#101418]/90 lg:hidden" />
@@ -82,7 +82,7 @@ export default function Hero({ ref, onChat, onTrack }: Props) {
           </button>
         </div>
 
-        <div className="hero-copy mt-auto pt-40 lg:pt-0">
+        <div className="hero-copy mt-auto pt-12 md:pt-40 lg:pt-0">
           <div className="hero-line h-1 w-16 bg-brand" />
           <h1 className="hero-title mt-4 text-[clamp(2rem,9vw,3.6rem)] leading-[1.03] font-bold tracking-[-0.014em]">
             Malalaking delivery

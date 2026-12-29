@@ -5,7 +5,7 @@ export const DEMO = { waybill: "TRK-10006", last4: "6548" };
 
 export const STATS = [
   { big: "17", small: "cities and towns covered" },
-  { big: "4", small: "hubs: Calamba, Santa Rosa, Dasmariñas, Imus" },
+  { big: "4 hubs", small: "Calamba, Santa Rosa, Dasmariñas, Imus" },
   { big: "Mon to Sat", small: "delivery days" },
   { big: "24/7", small: "AI support in Taglish" },
 ];

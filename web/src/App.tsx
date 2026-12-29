@@ -4,7 +4,11 @@ import ChatPopup, { usePhone } from "./ChatPopup.tsx";
 import { REPO, STATS } from "./content.ts";
 import { Coverage, Faq, Footer, Services, TryIt } from "./Sections.tsx";
 import Hero from "./Hero.tsx";
+import { DaysIcon, HubsIcon, SupportIcon, TownsIcon } from "./StatIcons.tsx";
 import { useChat } from "./useChat.ts";
+
+/** Same order as STATS. */
+const STAT_ICONS = [TownsIcon, HubsIcon, DaysIcon, SupportIcon];
 
 export default function App() {
   const chat = useChat();
@@ -13,9 +17,6 @@ export default function App() {
   const [hood, setHood] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const hero = useRef<HTMLElement>(null);
-  const footer = useRef<HTMLElement>(null);
-  const [hideChatButton, setHideChatButton] = useState(true);
 
   const openChat = useCallback(() => {
     opener.current = document.activeElement as HTMLElement | null;
@@ -45,22 +46,11 @@ export default function App() {
     chat.send(text);
   }
 
-  // The round chat button would cover the Track box on phones, and the footer links.
-  useEffect(() => {
-    const inView = new Set<Element>();
-    const watcher = new IntersectionObserver((entries) => {
-      for (const e of entries) e.isIntersecting ? inView.add(e.target) : inView.delete(e.target);
-      setHideChatButton(inView.size > 0);
-    });
-    for (const ref of [hero, footer]) if (ref.current) watcher.observe(ref.current);
-    return () => watcher.disconnect();
-  }, []);
-
   return (
     <>
       <div inert={phone && open}>
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gutter text-xs text-muted sm:text-[13px]">
-          <p>Fictional company. AI support agent demo by Kester Praferosa</p>
+          <p>AI support agent, a portfolio project by Kester Praferosa</p>
           <nav aria-label="About this demo" className="hidden gap-5 font-medium sm:flex">
             <a href="#demo" className="hover:text-ink">
               How it works
@@ -72,23 +62,33 @@ export default function App() {
         </div>
 
         <Hero
-          ref={hero}
           onChat={openChat}
           onTrack={(waybill) => say(`nasan na po yung delivery ko? ${waybill}`)}
         />
 
         <main>
-          <ul className="gutter grid grid-cols-2 gap-4 pt-8 lg:grid-cols-4">
-            {STATS.map((s) => (
-              <li
-                key={s.big}
-                className="flex flex-col justify-center gap-x-4 rounded-[28px] bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-start sm:rounded-full"
-              >
-                <span className="shrink-0 text-2xl font-bold tracking-tight">{s.big}</span>
-                <span className="text-sm leading-snug text-muted">{s.small}</span>
-              </li>
-            ))}
-          </ul>
+          {/* Half over the hero, half over the page, so the two sections join up. */}
+          <div className="gutter relative z-10 -mt-12 lg:-mt-16">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 rounded-[28px] bg-white px-5 py-7 shadow-[0_24px_60px_-24px_rgba(22,24,29,0.35)] sm:px-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-black/10 lg:px-0 lg:py-9">
+              {STATS.map((s, i) => {
+                const StatIcon = STAT_ICONS[i];
+                return (
+                  <li
+                    key={s.big}
+                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 lg:flex-col lg:items-start xl:flex-row xl:items-center lg:px-[clamp(16px,2vw,36px)]"
+                  >
+                    <StatIcon />
+                    <span>
+                      <span className="block text-2xl leading-none font-bold tracking-tight xl:text-[30px]">
+                        {s.big}
+                      </span>
+                      <span className="mt-1.5 block leading-snug text-muted">{s.small}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
           <Services onChat={openChat} />
           <TryIt
@@ -101,9 +101,9 @@ export default function App() {
             }}
           />
           <Coverage onChat={openChat} />
-          <Faq />
+          <Faq onChat={openChat} />
         </main>
-        <Footer ref={footer} />
+        <Footer />
       </div>
 
       <ChatPopup
@@ -115,7 +115,6 @@ export default function App() {
         inputRef={input}
         hood={hood}
         onHood={setHood}
-        hideButton={hideChatButton}
       />
     </>
   );

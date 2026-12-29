@@ -28,14 +28,12 @@ type Props = {
   inputRef: RefObject<HTMLTextAreaElement | null>;
   hood: boolean;
   onHood: (on: boolean) => void;
-  /** Hide the round button where it would cover something. A new reply still shows it. */
-  hideButton: boolean;
 };
 
 /** The round agent button and the chat window it opens. The window stays mounted while closed,
  *  so the draft and the conversation are still there when it opens again. */
 export default function ChatPopup(props: Props) {
-  const { chat, phone, open, onOpen, onClose, inputRef, hood, onHood, hideButton } = props;
+  const { chat, phone, open, onOpen, onClose, inputRef, hood, onHood } = props;
   const { messages } = chat;
   const box = useRef<HTMLDivElement>(null);
   const [readUpTo, setReadUpTo] = useState(0); // id of the last message seen before closing
@@ -90,7 +88,7 @@ export default function ChatPopup(props: Props) {
         </ChatWindow>
       </div>
 
-      {(open ? !phone : !hideButton || unread > 0) && (
+      {!(open && phone) && (
         <button
           type="button"
           onClick={open ? onClose : onOpen}

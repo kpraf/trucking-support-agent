@@ -1,17 +1,20 @@
 import {
   CalendarDays,
-  ChevronDown,
   MapPin,
   Package,
+  Plus,
   SendHorizontal,
   ShieldCheck,
   Sofa,
   TriangleAlert,
 } from "lucide-react";
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import agent from "./assets/agent.svg";
+import door from "./assets/door.webp";
+import hubMap from "./assets/hub-map.svg";
 import sofa from "./assets/sofa.webp";
+import tornBox from "./assets/torn-box.webp";
 import warehouse from "./assets/warehouse.webp";
 import { DEMO, FAQ, REPO, TRY_IT } from "./content.ts";
 import { Logo } from "./Hero.tsx";
@@ -22,7 +25,7 @@ const chatButton =
 
 function Icon({ children }: { children: ReactNode }) {
   return (
-    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-white [&>svg]:size-5.5">
+    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand text-white [&>svg]:size-7">
       {children}
     </span>
   );
@@ -33,18 +36,31 @@ function Card(props: {
   title: string;
   text: string;
   dark?: boolean;
+  /** Dark photo behind the whole card, for dark cards only. */
+  backdrop?: string;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <article
-      className={`flex min-h-56 flex-col justify-between gap-8 rounded-[20px] p-6 ${props.dark ? "bg-charcoal text-white" : "bg-white"} ${props.className ?? ""}`}
+      className={`relative isolate flex min-h-56 flex-col justify-between gap-8 overflow-hidden rounded-[20px] p-6 sm:p-7 ${props.dark ? "bg-charcoal text-white" : "bg-white"} ${props.className ?? ""}`}
     >
+      {props.backdrop && (
+        <>
+          <img
+            src={props.backdrop}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+          <span className="absolute inset-0 -z-10 bg-linear-to-t from-charcoal from-30% via-charcoal/70 via-60% to-transparent" />
+        </>
+      )}
       <Icon>{props.icon}</Icon>
       {props.children}
       <div>
-        <h3 className="text-xl font-bold tracking-tight">{props.title}</h3>
-        <p className={`mt-2 leading-relaxed ${props.dark ? "text-white/75" : "text-muted"}`}>
+        <h3 className="text-2xl leading-tight font-bold tracking-tight">{props.title}</h3>
+        <p className={`mt-2.5 text-lg leading-snug ${props.dark ? "text-white/80" : "text-muted"}`}>
           {props.text}
         </p>
       </div>
@@ -59,12 +75,13 @@ function PhotoCard(props: {
   photo: string;
   alt: string;
   className?: string;
+  textClass?: string;
 }) {
   return (
     <article
       className={`relative flex flex-col overflow-hidden rounded-[20px] bg-white ${props.className ?? ""}`}
     >
-      <div className="relative min-h-52 flex-1">
+      <div className="relative min-h-48 flex-1">
         <img
           src={props.photo}
           alt={props.alt}
@@ -72,12 +89,12 @@ function PhotoCard(props: {
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>
-      <span className="absolute top-6 left-6">
+      <span className="absolute top-6 left-6 sm:top-7 sm:left-7">
         <Icon>{props.icon}</Icon>
       </span>
-      <div className="mt-auto p-6">
-        <h3 className="text-xl font-bold tracking-tight">{props.title}</h3>
-        <p className="mt-2 leading-relaxed text-muted">{props.text}</p>
+      <div className={`mt-auto p-6 sm:p-7 ${props.textClass ?? ""}`}>
+        <h3 className="text-2xl leading-tight font-bold tracking-tight">{props.title}</h3>
+        <p className="mt-2.5 text-lg leading-snug text-muted">{props.text}</p>
       </div>
     </article>
   );
@@ -98,19 +115,24 @@ export function Services({ onChat }: { onChat: () => void }) {
       <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card
           dark
-          className="lg:row-span-2"
+          backdrop={door}
+          className="min-h-[600px] lg:row-span-2"
           icon={<ShieldCheck />}
           title="Your address stays private"
           text="We only share delivery details after you verify with your waybill and the last 4 digits of your mobile."
         >
-          <dl className="space-y-4 rounded-2xl bg-white/8 p-5 text-sm">
+          <dl className="mt-auto space-y-4 rounded-2xl bg-charcoal/75 p-5 backdrop-blur-sm">
             <div>
-              <dt className="text-white/60">What the chat shows</dt>
-              <dd className="mt-1 font-semibold">Brgy. Santa Monica, San Pablo, Laguna</dd>
+              <dt className="text-white/70">What the chat shows</dt>
+              <dd className="mt-1 text-lg leading-snug font-semibold">
+                Brgy. Santa Monica, San Pablo, Laguna
+              </dd>
             </div>
             <div>
-              <dt className="text-white/60">What it never shows</dt>
-              <dd className="mt-1 font-semibold">House number, street, full mobile number</dd>
+              <dt className="text-white/70">What it never shows</dt>
+              <dd className="mt-1 text-lg leading-snug font-semibold">
+                House number, street, full mobile number
+              </dd>
             </div>
           </dl>
         </Card>
@@ -123,18 +145,30 @@ export function Services({ onChat }: { onChat: () => void }) {
           text="Pickup, hub sorting and delivery, tracked at every step."
         />
         <Card
+          dark
           icon={<CalendarDays />}
           title="Reschedule in the chat"
           text="Not home? Move your delivery to another day within the week, Monday to Saturday."
-        />
-        <Card
-          dark
+        >
+          <div className="space-y-2 leading-snug">
+            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand-deep px-4 py-2.5">
+              Pwede po bang Saturday na lang?
+            </p>
+            <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-ink">
+              Sige po. Ililipat ko sa Saturday, tama ba?
+            </p>
+          </div>
+        </Card>
+        <PhotoCard
+          photo={tornBox}
+          alt="Torn cardboard box"
           icon={<TriangleAlert />}
           title="Damaged item? Report it in the chat"
           text="Within 7 days of delivery. We open a claim and a teammate follows up."
         />
         <PhotoCard
           className="min-h-[420px] md:col-span-2 lg:col-span-3 lg:min-h-[clamp(400px,28vw,540px)] lg:flex-row-reverse"
+          textClass="lg:w-[26%] lg:[&>h3]:text-3xl"
           photo={sofa}
           alt="Living room with a sofa, dining set and refrigerator"
           icon={<Sofa />}
@@ -170,7 +204,7 @@ export function TryIt(props: {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-xl font-bold tracking-tight">Pick a message to send</h3>
             <span className="rounded-full bg-brand/15 px-3.5 py-1.5 text-sm font-semibold text-[#8f3a05]">
-              Demo: fake data
+              Demo: sample data
             </span>
           </div>
           <p className="mt-2 text-muted">
@@ -223,61 +257,60 @@ export function TryIt(props: {
   );
 }
 
-// Rough positions, only to show where the hubs are relative to each other.
+// Each pin is the middle of that city on hub-map.svg. The hubs have no street address.
 const HUBS = [
-  { name: "Imus", province: "Cavite", x: 92, y: 74, left: true },
-  { name: "Dasmariñas", province: "Cavite", x: 108, y: 128, left: true },
-  { name: "Santa Rosa", province: "Laguna", x: 206, y: 134, left: false },
-  { name: "Calamba", province: "Laguna", x: 236, y: 196, left: false },
+  { name: "Imus", x: 156, y: 105, left: true },
+  { name: "Dasmariñas", x: 169, y: 143, left: true },
+  { name: "Santa Rosa", x: 225, y: 162, left: false },
+  { name: "Calamba", x: 238, y: 201, left: false },
 ];
 
 function HubMap() {
+  // Drawn 480 wide and shrunk on phones, so phones get bigger letters.
+  const water = "fill-[#40668a] text-[17px] sm:text-[12px]";
+  const province = "fill-muted text-[17px] font-semibold tracking-wider sm:text-[12px]";
   return (
     <svg
-      viewBox="0 0 420 300"
+      viewBox="0 0 480 321"
       role="img"
-      aria-label="Map sketch of hubs in Imus, Dasmariñas, Santa Rosa and Calamba"
-      className="h-auto w-full"
+      aria-label="Map of Cavite and Laguna with the covered cities and towns shaded, and hubs in Imus, Dasmariñas, Santa Rosa and Calamba"
+      className="h-auto w-full rounded-2xl"
     >
-      <path
-        fill="#e4eaf2"
-        d="M22 92 60 66l34-26 40 4 26 22 14 34-4 42 14 38-22 40-46 12-50-22-34-44-14-40Z"
-      />
-      <path
-        fill="#d5deea"
-        d="m160 66 32 2 26 30 26 34 40 10 58-4 44 34-8 56-50 36-64-8-46-28-34-6-12-22-14-38 4-42Z"
-      />
-      <path fill="#b9d3ea" d="m218 40 74-14 66 24 12 52-28 32-58 4-40-10-26-34-14-28Z" />
-      <text x="306" y="86" textAnchor="middle" className="fill-[#4c708f] text-[12px]">
-        Laguna de Bay
+      <image href={hubMap} width="480" height="321" />
+      <text x="70" y="52" textAnchor="middle" className={water}>
+        Manila Bay
       </text>
-      <text x="66" y="196" className="fill-muted text-[13px] font-semibold">
+      <text x="246" y="72" textAnchor="middle" className={water}>
+        <tspan x="246">Laguna</tspan>
+        <tspan x="246" dy="1.15em">
+          de Bay
+        </tspan>
+      </text>
+      <text x="92" y="212" textAnchor="middle" className={province}>
         CAVITE
       </text>
-      <text x="300" y="222" className="fill-muted text-[13px] font-semibold">
+      <text x="414" y="212" textAnchor="middle" className={province}>
         LAGUNA
       </text>
-      <path
-        d="M92 74 108 128 206 134 236 196"
-        fill="none"
-        stroke="#f97807"
-        strokeWidth="2.5"
-        strokeDasharray="2 7"
-        strokeLinecap="round"
-      />
       {HUBS.map((h) => (
         <g key={h.name}>
           <path
             transform={`translate(${h.x - 10} ${h.y - 26})`}
             fill="#f97807"
+            stroke="#fff"
+            strokeWidth="1.2"
             fillRule="evenodd"
             d="M10 0a10 10 0 0 0-10 10c0 7 10 17 10 17s10-10 10-17A10 10 0 0 0 10 0Zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"
           />
           <text
-            x={h.left ? h.x - 15 : h.x + 15}
+            x={h.left ? h.x - 14 : h.x + 14}
             y={h.y - 10}
             textAnchor={h.left ? "end" : "start"}
-            className="fill-ink text-[13px] font-bold"
+            stroke="#fff"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+            className="fill-ink text-[19px] font-bold sm:text-[13px]"
           >
             {h.name}
           </text>
@@ -296,18 +329,19 @@ export function Coverage({ onChat }: { onChat: () => void }) {
         <div className="mt-4">
           <HubMap />
         </div>
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+          <span className="size-3.5 shrink-0 rounded bg-[#fbc48d]" />
+          The 17 cities and towns we deliver to
+        </p>
       </div>
-      <div className="flex flex-col justify-between gap-10 rounded-[20px] bg-white p-6">
-        <div className="flex flex-1 flex-col">
+      <div className="flex flex-col gap-4">
+        <div className="rounded-[20px] bg-white p-6">
           <h2 className="text-2xl font-bold tracking-tight">Hub to your barangay</h2>
-          <ol className="mt-8 flex flex-1 flex-col">
+          <ol className="mt-5">
             {["Shipper", "Calamba Hub", "Brgy. Santa Monica, San Pablo"].map((stop, i, all) => {
               const last = i === all.length - 1;
               return (
-                <li
-                  key={stop}
-                  className={`relative flex items-start gap-4 ${last ? "" : "min-h-20 flex-1"}`}
-                >
+                <li key={stop} className={`relative flex items-start gap-4 ${last ? "" : "pb-5"}`}>
                   {!last && <span className="absolute top-5 bottom-0 left-[13px] w-1 bg-brand" />}
                   <span className="relative grid size-[30px] shrink-0 place-items-center rounded-full bg-brand text-white">
                     {last ? (
@@ -322,12 +356,25 @@ export function Coverage({ onChat }: { onChat: () => void }) {
             })}
           </ol>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/8 pt-6">
+        <div className="flex flex-1 flex-col justify-between gap-6 rounded-[20px] bg-white p-6">
           <div>
-            <p className="font-semibold">Need to change your delivery day?</p>
-            <p className="text-sm text-muted">Scheduled delivery, Mon to Sat</p>
+            <h2 className="text-2xl font-bold tracking-tight">Need to change your delivery day?</h2>
+            <p className="mt-2 text-muted">Pick any day in the next 7 days, Monday to Saturday.</p>
           </div>
-          <button type="button" onClick={onChat} className={chatButton}>
+          <ul
+            aria-hidden="true"
+            className="grid max-h-40 min-h-14 flex-1 grid-cols-7 gap-1.5 text-xs font-semibold sm:gap-2 sm:text-sm"
+          >
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+              <li
+                key={day}
+                className={`grid place-items-center rounded-xl ${day === "Sun" ? "bg-page text-muted line-through" : "bg-[#fbc48d]/45"}`}
+              >
+                {day}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onChat} className={`self-start ${chatButton}`}>
             Chat with us
           </button>
         </div>
@@ -336,35 +383,47 @@ export function Coverage({ onChat }: { onChat: () => void }) {
   );
 }
 
-export function Faq() {
+export function Faq({ onChat }: { onChat: () => void }) {
   return (
-    <section
-      id="faq"
-      className="gutter section-top section-bottom grid gap-8 lg:grid-cols-[2fr_3fr]"
-    >
-      <h2 className={heading}>Mga madalas itanong</h2>
-      <div className="space-y-3">
-        {FAQ.map((f) => (
-          <details key={f.q} className="group rounded-[20px] bg-white">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[20px] p-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-              {f.q}
-              <ChevronDown
-                className="size-5 shrink-0 text-brand transition group-open:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <p className="max-w-[65ch] px-6 pb-6 leading-relaxed text-muted">{f.a}</p>
-          </details>
-        ))}
+    <section id="faq" className="gutter section-top section-bottom">
+      <p className="text-sm font-medium text-muted">/ FAQ</p>
+      <h2 className={`mt-2 ${heading}`}>Mga madalas itanong</h2>
+      <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_2fr]">
+        <aside className="flex flex-col justify-between gap-10 rounded-[20px] bg-charcoal p-6 text-white max-lg:order-last">
+          <img src={agent} alt="" className="size-16" />
+          <div>
+            <h3 className="text-2xl font-bold tracking-tight">May iba pang tanong?</h3>
+            <p className="mt-2 leading-relaxed text-white/75">
+              Itanong sa AI support namin, kahit anong oras. Pwede sa English, Taglish o Tagalog.
+            </p>
+            <button type="button" onClick={onChat} className={`mt-6 ${chatButton}`}>
+              Chat with us
+            </button>
+          </div>
+        </aside>
+        <div className="divide-y divide-black/10 rounded-[20px] bg-white px-6">
+          {FAQ.map((f, i) => (
+            <details key={f.q} name="faq" open={i === 0} className="faq group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold tracking-tight transition-colors hover:text-brand-deep sm:text-xl [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-page text-ink transition group-open:rotate-45 group-open:bg-brand group-open:text-white">
+                  <Plus className="size-5" aria-hidden="true" />
+                </span>
+              </summary>
+              <p className="max-w-[62ch] pr-6 pb-7 leading-relaxed text-muted sm:pr-16">{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-export function Footer({ ref }: { ref: Ref<HTMLElement> }) {
+/** Tall enough that the round chat button stays under the links. */
+export function Footer() {
   return (
-    <footer ref={ref} className="bg-charcoal text-white">
-      <div className="gutter flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-12">
+    <footer className="bg-charcoal text-white">
+      <div className="gutter flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-24">
         <div className="flex items-center gap-3">
           <Logo />
           <span className="text-lg leading-[1.05] font-bold">
@@ -374,8 +433,17 @@ export function Footer({ ref }: { ref: Ref<HTMLElement> }) {
           </span>
         </div>
         <p className="max-w-md text-sm leading-relaxed text-white/70">
-          Southlane Trucking is a fictional company for a portfolio demo. All data is fake. Card
-          photos by CHUTTERSNAP and Francesca Tosolini on Unsplash.
+          Southlane Trucking is a portfolio project by Kester Praferosa. All deliveries are sample
+          data. Card photos by CHUTTERSNAP, Francesca Tosolini, Paul Lichtblau and Paper Textures,
+          hero photo by Mason Gemelke (edited), all on Unsplash. Map simplified from NAMRIA and PSA
+          boundaries via OCHA,{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/3.0/igo/"
+            className="underline underline-offset-2"
+          >
+            CC BY 3.0 IGO
+          </a>
+          .
         </p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
           <a href="https://kpraferosa.dev" className="hover:underline">

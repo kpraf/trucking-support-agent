@@ -166,7 +166,7 @@ export default function ChatWindow(props: Props) {
       >
         <div className="mb-auto px-4 py-4 text-[15px] leading-normal">
           <p className="mx-auto mb-5 max-w-72 text-center text-xs leading-relaxed text-muted">
-            Demo of a fictional company. All data is fake. Try waybill{" "}
+            Portfolio demo with sample data. Try waybill{" "}
             <b className="font-semibold text-ink">{DEMO.waybill}</b> with last 4 digits{" "}
             <b className="font-semibold text-ink">{DEMO.last4}</b>.
           </p>

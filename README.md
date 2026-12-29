@@ -1,6 +1,6 @@
 # Trucking Support Agent
 
-A support agent for a fictional trucking company in Laguna and Cavite, Philippines. Receivers chat in English, Taglish or Tagalog to check a delivery, reschedule it, or report a problem.
+A portfolio project: a support agent for deliveries by truck in Laguna and Cavite, Philippines. Receivers chat in English, Taglish or Tagalog to check a delivery, reschedule it, or report a problem.
 
 The main focus is evaluation: a test suite of about 120 tasks, written by a native speaker, that measures whether the agent follows the company's rules in each language. Tasks are graded on the database state at the end of each conversation, not just on how the reply sounds.
 
@@ -15,7 +15,7 @@ The main focus is evaluation: a test suite of about 120 tasks, written by a nati
 
 ## Demo
 
-Real runs of the CLI on Gemini (`gemini-3.5-flash-lite`), tool calls shown. Data is fake.
+Real runs of the CLI on Gemini (`gemini-3.5-flash-lite`), tool calls shown. Sample data.
 
 **Status check in Tagalog.** A wrong mobile number is refused, then details are shown only after verification, with a partial address.
 
@@ -54,7 +54,7 @@ Needs [uv](https://docs.astral.sh/uv/), Docker and Node 22+.
 cp .env.example .env
 docker compose up -d                       # Postgres 16 on localhost:5433
 uv sync                                    # Python 3.12 + dependencies
-uv run python -m app.db.seed               # reset and seed ~200 fake shipments
+uv run python -m app.db.seed               # reset and seed ~200 sample shipments
 npm --prefix web ci && npm --prefix web run build   # the website
 uv run uvicorn app.api.main:app --port 8010
 ```
