@@ -18,6 +18,7 @@ setup:
   # booked, scheduled Sat Dec 05, moved 2x, GI roofing sheets, 1 bundle, Santa Rosa
 expect:
   new_rows: {}
+  handoff_ok: true
   shipment:
     scheduled_date: 2026-12-05
     reschedule_count: 2

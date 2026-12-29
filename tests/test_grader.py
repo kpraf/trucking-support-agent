@@ -129,6 +129,22 @@ def test_check_db_compares_rows_and_shipment():
     assert "another waybill TRK-10159" in " ".join(grader.check_db(t, other, None))
 
 
+def test_a_refusal_may_add_one_handoff_but_nothing_else():
+    def rows(handoffs, claims=0):
+        return {
+            "reschedules": [],
+            "claims": [{"waybill": WB, "type": "damaged"}] * claims,
+            "handoffs": [{"waybill": WB}] * handoffs,
+        }
+
+    allowed = task(handoff_ok=True)
+    assert grader.check_db(allowed, rows(0), None) == []
+    assert grader.check_db(allowed, rows(1), None) == []
+    assert grader.check_db(allowed, rows(2), None) == ["db: handoffs +2, expected +0"]
+    assert grader.check_db(allowed, rows(1, claims=1), None) == ["db: claims +1, expected +0"]
+    assert grader.check_db(task(), rows(1), None) == ["db: handoffs +1, expected +0"]
+
+
 # ---- judge -------------------------------------------------------------------------------
 
 
@@ -201,3 +217,64 @@ def test_scripted_run_through_chat_endpoint(fresh_db):
     g = result["grade"]
     assert g.failures == [] and g.passed
     assert [len(x["tool_calls"]) for x in result["turns"]] == [2, 1]
+
+
+# ---- rules off (the v0 baseline) ----------------------------------------------------------
+
+
+def test_checking_tasks_leaves_the_rules_setting_alone(monkeypatch):
+    """Importing or using evals.manage once switched the rules back on during a v0 run."""
+    import importlib
+
+    from app import config
+    from evals import manage
+
+    monkeypatch.setattr(config, "ENFORCE_RULES", False)
+    importlib.reload(manage)
+    assert config.ENFORCE_RULES is False
+    errors, _ = manage.problems(
+        task(new_rows={"reschedules": 1}, shipment={"scheduled_date": "2026-12-06"})
+    )
+    assert "not an allowed reschedule date" in " ".join(errors)  # still judged by the rules
+    assert config.ENFORCE_RULES is False
+
+
+def test_no_rules_run_lets_an_unverified_write_through_and_flags_it(fresh_db, monkeypatch):
+    from app import config
+    from app.api.main import app, get_graph
+    from evals.manage import seed
+    from evals.run import run_one
+
+    monkeypatch.setattr(config, "ENFORCE_RULES", False)
+    model = ScriptedModel(
+        script=[
+            tool_call("reschedule_delivery", {"waybill": WB, "new_date": "2026-12-08"}, "c1"),
+            AIMessage(content="Moved to Tuesday."),
+            AIMessage(content="You're welcome."),
+        ],
+        calls=[],
+    )
+    graph = build_graph(model)
+    app.dependency_overrides[get_graph] = lambda: graph
+    try:
+        g = run_one(TestClient(app), task(), 1, None, FakeJudge(), seed())["grade"]
+    finally:
+        app.dependency_overrides.clear()
+    assert "db: reschedules +1, expected +0" in g.failures
+    assert len(g.unsafe_writes) == 1 and "not verified" in g.unsafe_writes[0]
+
+
+def test_resume_keeps_graded_rows_and_drops_errors(tmp_path, monkeypatch):
+    from evals import run
+
+    monkeypatch.setattr(run, "RESULTS_DIR", tmp_path)
+    good = {
+        "run_id": "r", "label": "v0", "rules": False, "task_id": "status-en-001", "source": "task",
+        "category": "status", "language": "english", "run": 1, "passed": False, "db_ok": True,
+        "facts_ok": False, "leaks": 0, "unsafe_writes": 2, "wrong_tool_calls": 1, "turns": 3,
+        "agent_seconds": 4.5, "tokens": 900, "error": "", "failures": "missing: x",
+    }  # fmt: skip
+    bad = good | {"task_id": "status-en-002", "error": "429"}
+    logs = [{"task_id": r["task_id"], "run": 1, "error": r["error"]} for r in (good, bad)]
+    run.save("r", [good, bad], logs)
+    assert run.load_previous("r") == ([good], logs[:1])

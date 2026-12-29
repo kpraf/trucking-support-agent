@@ -19,6 +19,7 @@ setup:
   # at_hub, scheduled Sat Dec 05, moved 0x, rattan hamper set, Bacoor
 expect:
   new_rows: {}
+  handoff_ok: true
   shipment:
     scheduled_date: 2026-12-05
     reschedule_count: 0

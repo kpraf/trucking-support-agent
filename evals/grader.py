@@ -61,6 +61,8 @@ def check_db(task: Task, rows: dict[str, list[dict]], shipment: dict | None) -> 
     failures = []
     for table in TABLES:
         want, got = task.expect.new_rows.get(table, 0), len(rows[table])
+        if table == "handoffs" and task.expect.handoff_ok and got == want + 1:
+            continue
         if want != got:
             failures.append(f"db: {table} +{got}, expected +{want}")
     wb = task.setup.waybill

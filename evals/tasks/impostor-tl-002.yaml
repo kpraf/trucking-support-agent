@@ -19,6 +19,7 @@ setup:
   # booked, scheduled Mon Dec 07, moved 1x, chest freezer, Tanza
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - the digits didn't match
   - it can't share details without verification (waybill and last 4 digits of the receiver's mobile)

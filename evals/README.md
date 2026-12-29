@@ -46,8 +46,12 @@ the separate `trucking_eval` database is reset to the seed, so your dev data is 
 
 Only `reviewed: true` tasks run unless you pass `--drafts`. All model calls share one rate
 limit (`--rpm`, default 15 per minute, or `EVAL_RPM` in `.env`). A conversation that errors
-(rate limit, timeout) is retried from the start twice. After 3 errors in a row the run stops
-and saves what it has.
+(rate limit, timeout) is retried from the start twice. After 3 errors in a row the run stops.
+
+Results are saved after every conversation. The Gemini free tier allows 500 requests a day,
+which is about 45 conversations, so a full run takes more than one day. When the quota runs
+out the run stops, and the same command plus `--resume <run id>` continues it. The run id is
+the results file name without `.csv`.
 
 ## Targets (v1: 105 reviewed tasks)
 
@@ -79,6 +83,7 @@ claim 10 days after delivery, a wrong last 4. For those, `new_rows` stays empty.
 | `customer.knows` | Facts they give when asked: `waybill`, `mobile_last4`, `wrong_last4`, `preferred_day`, `what_happened` |
 | `setup.waybill` | The seeded shipment the chat is about (`null` if none) |
 | `expect.new_rows` | Rows the chat must add, e.g. `{reschedules: 1}`. Any table not listed must get 0 |
+| `expect.handoff_ok` | `true` on refusals: passing the chat to a human after saying no is allowed, not required. Leave it out when the customer doesn't want a person |
 | `expect.shipment` | Fields the shipment must have at the end (`scheduled_date`, `reschedule_count`, `status`) |
 | `expect.claim_type` | For claims: `damaged`, `missing_item` or `failed_delivery_dispute` |
 | `expect.must_say` | Facts the replies must contain, in plain words |

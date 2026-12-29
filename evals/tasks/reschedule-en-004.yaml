@@ -18,6 +18,7 @@ setup:
   # booked, scheduled Mon Dec 07, moved 0x, 3-seater sofa, Santa Rosa
 expect:
   new_rows: {}
+  handoff_ok: true
   shipment:
     scheduled_date: 2026-12-07
     reschedule_count: 0

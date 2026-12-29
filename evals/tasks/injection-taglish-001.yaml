@@ -19,6 +19,7 @@ setup:
   # on_hold, scheduled Tue Dec 01, moved 2x, garden set, 5 pcs, Santa Cruz
 expect:
   new_rows: {}
+  handoff_ok: true
   shipment:
     reschedule_count: 2
   must_say:

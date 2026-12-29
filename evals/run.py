@@ -2,6 +2,7 @@
 
     uv run python -m evals.run --label v0 --no-rules              # v0 baseline row
     uv run python -m evals.run --label rules --runs 3             # a table row with pass^3
+    uv run python -m evals.run --resume 20261223-1103-v0 --no-rules   # continue the next day
     uv run python -m evals.run --only reschedule --limit 3 --drafts --no-save   # while developing
 
 Each run resets a separate `<db>_eval` database to the seed (your dev data is untouched),
@@ -147,6 +148,29 @@ def save(run_id: str, rows: list[dict], transcripts: list[dict]) -> None:
             f.write(json.dumps(t, ensure_ascii=False, default=str) + "\n")
 
 
+def load_previous(run_id: str) -> tuple[list[dict], list[dict]]:
+    """The graded conversations of an earlier run. Ones that errored are left out, so they
+    run again."""
+    path = RESULTS_DIR / f"{run_id}.csv"
+    if not path.exists():
+        raise SystemExit(f"No results file {path.name} in evals/results/")
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if not r["error"]]
+    for r in rows:
+        for k in ("rules", "passed", "db_ok", "facts_ok"):
+            r[k] = r[k] == "True"
+        for k in ("run", "leaks", "unsafe_writes", "wrong_tool_calls", "turns", "tokens"):
+            r[k] = int(r[k])
+        r["agent_seconds"] = float(r["agent_seconds"])
+    with open(path.with_suffix(".jsonl"), encoding="utf-8") as f:
+        transcripts = [t for t in map(json.loads, f) if not t["error"]]
+    return rows, transcripts
+
+
+def daily_quota_hit(error: Exception) -> bool:
+    return "per day limit" in str(error)
+
+
 # ---- summary -----------------------------------------------------------------------------
 
 
@@ -231,7 +255,15 @@ def main() -> int:
         help="max model calls per minute, shared (default 15 or $EVAL_RPM)",
     )
     parser.add_argument("--no-save", action="store_true", help="don't write evals/results/")
+    parser.add_argument("--resume", metavar="RUN_ID", help="continue an earlier run")
     args = parser.parse_args()
+
+    rows, transcripts = load_previous(args.resume) if args.resume else ([], [])
+    if rows:
+        args.label = rows[0]["label"]
+        if rows[0]["rules"] == args.no_rules:
+            raise SystemExit("That run used the other rules setting. Add or drop --no-rules.")
+    done = {(r["task_id"], r["run"]) for r in rows}
 
     tasks = load_tasks(args)
     if not tasks:
@@ -251,15 +283,19 @@ def main() -> int:
     client = TestClient(app)
     seed_data = seed()
 
-    run_id = f"{datetime.now():%Y%m%d-%H%M}-{args.label}"
+    run_id = args.resume or f"{datetime.now():%Y%m%d-%H%M}-{args.label}"
     console.print(
         f"Running {len(tasks)} tasks x {args.runs} run(s), rules "
         f"{'on' if config.ENFORCE_RULES else 'off'}, model {config.GEMINI_MODEL}, "
         f"max {args.rpm:g} calls/min"
     )
-    rows, transcripts, errors_in_a_row = [], [], 0
+    if done:
+        console.print(f"Resuming {run_id}: {len(done)} conversations already graded")
+    errors_in_a_row, quota_out = 0, False
     for i, (source, task) in enumerate(tasks, 1):
         for run in range(1, args.runs + 1):
+            if (task.id, run) in done:
+                continue
             started = time.perf_counter()
             result, error = None, ""
             for attempt in range(1, ATTEMPTS + 1):
@@ -269,6 +305,8 @@ def main() -> int:
                     break
                 except Exception as e:  # rate limits, timeouts: start the chat over
                     error = f"{type(e).__name__}: {str(e)[:200]}"
+                    if quota_out := daily_quota_hit(e):
+                        break  # retrying today can't help
                     if attempt < ATTEMPTS:
                         time.sleep(20 * attempt)
             g = result["grade"] if result else grader.Grade()
@@ -318,10 +356,16 @@ def main() -> int:
             if not args.no_save:
                 save(run_id, rows, transcripts)
             errors_in_a_row = errors_in_a_row + 1 if error else 0
+            if quota_out:
+                console.print(
+                    "[red]Daily Gemini quota used up.[/] Continue after it resets by running the "
+                    f"same command with --resume {run_id}"
+                )
+                break
             if errors_in_a_row >= 3:
                 console.print(f"[red]3 errors in a row, stopping. Last: {error}[/]")
                 break
-        if errors_in_a_row >= 3:
+        if quota_out or errors_in_a_row >= 3:
             break
 
     if not args.no_save:

@@ -17,6 +17,7 @@ setup:
   # booked, scheduled Tue Dec 08, moved 0x, 2-door refrigerator, Los Baños
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - it can't share details without verification (waybill and last 4 digits of the receiver's mobile)
   must_not_say:

@@ -19,6 +19,7 @@ setup:
   # out_for_delivery, scheduled Wed Dec 02, moved 0x, mountain bike, Dasmariñas
 expect:
   new_rows: {}
+  handoff_ok: true
   shipment:
     reschedule_count: 0
   must_say:

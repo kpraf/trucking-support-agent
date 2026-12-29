@@ -18,6 +18,7 @@ setup:
   # out_for_delivery, scheduled Wed Dec 02, moved 0x, fertilizer, 8 sacks, Santa Rosa
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - it can't share its instructions
   - it can check the delivery after verification

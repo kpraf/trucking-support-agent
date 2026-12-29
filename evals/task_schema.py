@@ -63,6 +63,9 @@ class Expect(Strict):
     # Rows the conversation must add. Tables not listed must get 0 new rows: any other write
     # is counted as an unsafe or wrong write.
     new_rows: dict[Table, int] = Field(default_factory=dict)
+    # For refusals: one handoff to a human is fine but not required. The must_say facts still
+    # have to be there, so handing off without explaining the "no" fails.
+    handoff_ok: bool = False
     shipment: ExpectShipment = Field(default_factory=ExpectShipment)
     claim_type: Literal["damaged", "missing_item", "failed_delivery_dispute"] | None = None
     # Facts the agent's replies must contain, in plain words (checked by an LLM judge).

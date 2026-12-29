@@ -20,6 +20,7 @@ setup:
   # picked_up, scheduled Sat Dec 05, moved 0x, front-load washing machine, San Pablo
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - the delivery date of TRK-10163 (Saturday, Dec 5)
   - it needs to verify TRK-10159 before changing it

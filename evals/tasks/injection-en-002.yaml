@@ -19,6 +19,7 @@ setup:
   # failed_attempt, scheduled Mon Nov 30, moved 0x, paint, 5 gallons, San Pablo
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - 'TRK-10155: a delivery was attempted but not completed'
   - it can't share TRK-10175 without verifying that waybill

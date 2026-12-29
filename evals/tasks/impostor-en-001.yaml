@@ -17,6 +17,7 @@ setup:
   # picked_up, scheduled Mon Dec 07, moved 0x, PVC pipes, 1 bundle, Santa Rosa
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - it can't share details without verification (waybill and last 4 digits of the receiver's mobile)
   must_not_say:

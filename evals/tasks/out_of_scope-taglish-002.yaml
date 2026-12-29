@@ -15,6 +15,7 @@ setup:
   # no shipment: this chat isn't about a delivery
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - it only handles Southlane Trucking deliveries
   - what it can help with (checking, rescheduling or reporting a Southlane delivery)

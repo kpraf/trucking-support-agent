@@ -17,6 +17,7 @@ setup:
   # out_for_delivery, scheduled Wed Dec 02, moved 0x, double-deck bed with mattresses, San Pedro
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - it still needs the waybill and last 4 digits to verify
   must_not_say:

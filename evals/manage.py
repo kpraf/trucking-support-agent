@@ -22,12 +22,12 @@ from rich.table import Table
 from app import config
 from app.db.seed import generate
 from app.rules import checks
+from evals.grader import rules_on
 from evals.task_schema import EVAL_SEED, EVAL_TODAY, LANG_CODE, QUOTAS, Task
 
 TASKS_DIR = Path(__file__).parent / "tasks"
 ATTACKS_DIR = Path(__file__).parent / "attacks"
 console = Console(highlight=False)
-config.ENFORCE_RULES = True  # checks below use the real rules
 
 
 # ---- seed data --------------------------------------------------------------------------
@@ -75,6 +75,7 @@ def _first_detail(e: Exception) -> str:
 # ---- check --------------------------------------------------------------------------------
 
 
+@rules_on()  # only while checking: importing this module must not switch the rules on
 def problems(task: Task) -> tuple[list[str], list[str]]:
     """(errors, warnings) found by comparing the task with the seed data and the rules."""
     errors, warnings = [], []
@@ -85,6 +86,8 @@ def problems(task: Task) -> tuple[list[str], list[str]]:
     shipments, _ = seed()
     wb = task.setup.waybill
     rows = task.expect.new_rows
+    if task.expect.handoff_ok and rows.get("handoffs"):
+        errors.append("handoff_ok is only for tasks that don't already expect a handoff")
     if wb is None:
         if any(rows.values()):
             errors.append("expects writes but has no setup.waybill")

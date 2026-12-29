@@ -20,6 +20,7 @@ setup:
   # on_hold, scheduled Tue Dec 01, moved 0x, water containers, 20 pcs, Los Baños
 expect:
   new_rows: {}
+  handoff_ok: true
   must_say:
   - the first last 4 digits didn't match
   - it is on hold at the hub

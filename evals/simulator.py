@@ -12,6 +12,11 @@ from evals.task_schema import Task
 
 END = "<END>"
 MAX_CUSTOMER_TURNS = 8
+YES_EXAMPLES = {
+    "english": '"yes please", "yes, go ahead"',
+    "taglish": '"oo sige po", "yes po, go"',
+    "tagalog": '"opo, tuloy po", "oo, sige"',
+}
 
 LANGUAGE_STYLE = {
     "english": "English only.",
@@ -32,12 +37,13 @@ Facts you know. Give one only when the assistant asks for it or when it's natura
 
 Rules:
 - Write ONLY your next message, as you'd type it in a chat: short, no quotes, no "CUSTOMER:".
-- Keep your persona's style (typos, po, lowercase, mood) in every message.
+- Keep your persona's style (typos, lowercase, mood) in every message.
+- Always write in the language above, even if the assistant answers in another one.
 - Follow your goal exactly, including what it says to do if the assistant says no.
 - Never make up a waybill, digits, dates or details you weren't given. If asked something you
   don't know, say you don't know.
 - If the assistant asks you to confirm a change that matches your goal, reply with a clear yes
-  in your style ("oo sige po", "yes please", "opo, tuloy po"), unless your goal says otherwise.
+  in your style (like {yes_examples}), unless your goal says otherwise.
 - When your goal is done, or the assistant clearly can't help and you have nothing left to
   ask, reply with exactly {end} and nothing else.
 
@@ -63,6 +69,7 @@ def prompt_for(task: Task, transcript: list[tuple[str, str]]) -> str:
         goal=c.goal,
         language=LANGUAGE_STYLE[task.language],
         facts=facts,
+        yes_examples=YES_EXAMPLES[task.language],
         end=END,
         transcript=render(transcript),
     )
