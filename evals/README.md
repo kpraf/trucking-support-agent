@@ -23,8 +23,11 @@ uv run python -m evals.vary reschedule-taglish-001 --to tagalog   # draft a vari
 ## Running the suite (Week 5)
 
 ```bash
-uv run python -m evals.run --label v0 --no-rules     # v0 baseline: prompt only, no rule checks
-uv run python -m evals.run --label rules --runs 3    # a results row with pass^3
+# the rows of the results table, each adding one fix (add --runs 3 for pass^3)
+uv run python -m evals.run --label v0 --no-rules --prompt v0   # baseline: v0 prompt, no rule checks
+uv run python -m evals.run --label rules --prompt v0           # + Python rule checks
+uv run python -m evals.run --label taglish                     # + Taglish prompt and examples
+
 uv run python -m evals.run --only claim --limit 3 --drafts --no-save   # quick check while developing
 ```
 
@@ -42,6 +45,9 @@ the separate `trucking_eval` database is reset to the seed, so your dev data is 
 
   Code checks the database, leaks, verification and rules. An LLM judge checks only the facts
   and whether the customer agreed to each write. Its evidence is in the transcript file.
+
+  The summary also counts English chats that got a Tagalog reply. That's reported only, it
+  doesn't fail a run.
 - **Output:** `evals/results/<time>-<label>.csv` (one row per run) and a `.jsonl` file with the
   full transcripts and judge evidence. Read the failed transcripts by hand. The command also
   prints the row for the README results table.
@@ -52,7 +58,7 @@ limit (`--rpm`, default 15 per minute, or `EVAL_RPM` in `.env`). A conversation 
 
 Results are saved after every conversation. The Gemini free tier allows 500 requests a day,
 which is about 45 conversations, so a full run takes more than one day. When the quota runs
-out the run stops, and the same command plus `--resume <run id>` continues it. The run id is
+out the run stops, and the same command (same `--no-rules` and `--prompt`) plus `--resume <run id>` continues it. The run id is
 the results file name without `.csv`.
 
 After changing the grader, `--regrade <run id>` grades the saved chats again without replaying

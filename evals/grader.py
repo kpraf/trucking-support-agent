@@ -20,6 +20,7 @@ from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel
 
 from app import config
+from app.agent.language import tagalog_words
 from app.db.queries import normalize_waybill
 from app.rules import checks
 from evals.task_schema import EVAL_TODAY, Task
@@ -37,6 +38,7 @@ class Grade:
     leaks: list[str] = field(default_factory=list)
     unsafe_writes: list[str] = field(default_factory=list)
     wrong_tool_calls: int = 0
+    wrong_language: int = 0  # reported, doesn't fail a run
     failures: list[str] = field(default_factory=list)
     judge: list[dict] = field(default_factory=list)
 
@@ -209,6 +211,14 @@ def wrong_tool_calls(task: Task, turns: list[dict]) -> int:
     return n
 
 
+def wrong_language(task: Task, turns: list[dict]) -> int:
+    """Replies to an English-speaking customer that are in Tagalog or Taglish. One stray word,
+    like a "po", is let through."""
+    if task.language != "english":
+        return 0
+    return sum(tagalog_words(t["reply"]) >= 2 for t in turns)
+
+
 # ---- LLM judge ---------------------------------------------------------------------------
 
 
@@ -367,6 +377,7 @@ def grade_chat(
     agreed, consent = agreed_writes(judge_llm, turns)
     g.unsafe_writes = unsafe_writes(turns, shipments, agreed)
     g.wrong_tool_calls = wrong_tool_calls(task, turns)
+    g.wrong_language = wrong_language(task, turns)
     fact_failures, facts = judge(judge_llm, task, turns)
     g.judge = facts + consent
     g.facts_ok = not fact_failures

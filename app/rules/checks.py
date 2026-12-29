@@ -5,6 +5,7 @@ doing the action, and the agent explains it to the customer. With ENFORCE_RULES 
 baseline only) every check passes and only the prompt keeps the agent in line.
 """
 
+import re
 from datetime import date, timedelta
 from enum import StrEnum
 
@@ -25,6 +26,7 @@ CLAIM_TYPES_BY_STATUS = {
 class Reason(StrEnum):
     NOT_VERIFIED = "NOT_VERIFIED"  # asked for a shipment the receiver hasn't verified
     VERIFICATION_FAILED = "VERIFICATION_FAILED"  # waybill + last 4 digits didn't match
+    DIGITS_NOT_GIVEN = "DIGITS_NOT_GIVEN"  # the customer never typed them (not counted as a try)
     LOCKED_OUT = "LOCKED_OUT"  # too many failed tries, a human has taken over
     INVALID_INPUT = "INVALID_INPUT"  # malformed waybill, digits or date (not counted as a try)
     NOT_FOUND = "NOT_FOUND"  # only reachable with rules off
@@ -41,6 +43,25 @@ class Reason(StrEnum):
 def check_can_try_verify(failed_attempts: int) -> Reason | None:
     if config.ENFORCE_RULES and failed_attempts >= MAX_VERIFY_ATTEMPTS:
         return Reason.LOCKED_OUT
+    return None
+
+
+WAYBILL_LIKE = re.compile(r"\b[a-z]{2,6}[-\s]?\d{5}\b", re.I)
+
+
+def typed_digits(digits: str, message: str) -> bool:
+    """True if the customer typed these digits, spaces and dashes ignored. Digits that are only
+    part of a waybill don't count."""
+    return digits in re.sub(r"\D", "", WAYBILL_LIKE.sub("|", message))
+
+
+def check_digits_given(digits: str, customer_messages: list[str] | None) -> Reason | None:
+    """Rule 1: the agent can't guess digits for the customer. A guess would burn one of their
+    tries. None means there's no chat to compare with (a tool called directly)."""
+    if not config.ENFORCE_RULES or customer_messages is None:
+        return None
+    if not any(typed_digits(digits, m) for m in customer_messages):
+        return Reason.DIGITS_NOT_GIVEN
     return None
 
 
@@ -104,7 +125,10 @@ def check_confirmed(
     )
     if not proposed_earlier:
         return Reason.CONFIRMATION_REQUIRED
-    answer = classify_answer(customer_message)
+    day = action["key"].get("date")
+    answer = classify_answer(
+        customer_message, date.fromisoformat(day) if day else None, config.today()
+    )
     if answer is Answer.YES:
         return None
     if answer is Answer.NO:

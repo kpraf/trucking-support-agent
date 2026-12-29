@@ -21,6 +21,9 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 # prompt alone has to keep the agent in line.
 ENFORCE_RULES = os.getenv("ENFORCE_RULES", "true").lower() not in ("0", "false", "no", "off")
 
+# Which system prompt to use: "taglish" (current) or "v0" (the baseline, kept for the evals).
+PROMPT_VERSION = os.getenv("PROMPT_VERSION", "taglish")
+
 
 def today() -> date:
     """The business date in Manila.

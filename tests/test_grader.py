@@ -301,7 +301,9 @@ def test_resume_keeps_graded_rows_and_drops_errors(tmp_path, monkeypatch):
     bad = good | {"task_id": "status-en-002", "error": "429"}
     logs = [{"task_id": r["task_id"], "run": 1, "error": r["error"]} for r in (good, bad)]
     run.save("r", [good, bad], logs)
-    assert run.load_previous("r") == ([good], logs[:1])
+    # files saved before the prompt switch existed were all v0-prompt runs
+    filled = good | {"prompt": "v0", "wrong_language": 0}
+    assert run.load_previous("r") == ([filled], logs[:1])
 
 
 def test_regrade_keeps_the_database_result_and_saves_a_new_file(tmp_path, monkeypatch):

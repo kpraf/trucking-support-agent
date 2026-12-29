@@ -23,6 +23,8 @@ class Session:
     failed_verifications: int = 0
     turn: int = 0  # customer messages so far in this conversation
     last_customer_message: str = ""
+    customer_messages: list[str] | None = None  # everything they typed so far
+    failed_pairs: dict[str, int] = field(default_factory=dict)  # "waybill:digits" -> turn
     pending_action: dict | None = None  # a proposed write waiting for the customer's yes
     handed_off: bool = False
 
@@ -62,7 +64,7 @@ def confirm_or_propose(session: Session, tool: str, key: dict, summary: str) -> 
             "Only after they say yes, call this tool again with the same details.",
             summary=summary,
         ),
-        {"pending_action": action | {"turn": session.turn}},
+        {"pending_action": action | {"turn": session.turn, "summary": summary}},
     )
 
 

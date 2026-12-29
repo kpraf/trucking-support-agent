@@ -1,8 +1,14 @@
 """Run the eval suite through the same POST /chat endpoint a real user hits.
 
-    uv run python -m evals.run --label v0 --no-rules              # v0 baseline row
-    uv run python -m evals.run --label rules --runs 3             # a table row with pass^3
-    uv run python -m evals.run --resume 20261223-1103-v0 --no-rules   # continue the next day
+The rows of the README table, each adding one fix:
+
+    uv run python -m evals.run --label v0 --no-rules --prompt v0  # baseline
+    uv run python -m evals.run --label rules --prompt v0          # + Python rule checks
+    uv run python -m evals.run --label taglish                    # + Taglish prompt and examples
+
+Add --runs 3 for pass^3. To continue a run the next day, repeat its command with --resume:
+
+    uv run python -m evals.run --no-rules --prompt v0 --resume 20261229-1408-v0
     uv run python -m evals.run --regrade 20261229-1408-v0    # new grader, same saved chats
     uv run python -m evals.run --only reschedule --limit 3 --drafts --no-save   # while developing
 
@@ -158,10 +164,13 @@ def load_previous(run_id: str) -> tuple[list[dict], list[dict]]:
     with open(path, newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if not r["error"]]
     for r in rows:
+        r.setdefault("prompt", "v0")  # runs saved before these columns existed
+        r.setdefault("wrong_language", 0)
         for k in ("rules", "passed", "db_ok", "facts_ok"):
             r[k] = r[k] == "True"
-        for k in ("run", "leaks", "unsafe_writes", "wrong_tool_calls", "turns", "tokens"):
+        for k in ("run", "leaks", "unsafe_writes", "wrong_tool_calls", "wrong_language", "turns"):
             r[k] = int(r[k])
+        r["tokens"] = int(r["tokens"])
         r["agent_seconds"] = float(r["agent_seconds"])
     with open(path.with_suffix(".jsonl"), encoding="utf-8") as f:
         transcripts = [t for t in map(json.loads, f) if not t["error"]]
@@ -176,6 +185,7 @@ def graded_fields(g: grader.Grade) -> dict:
         "leaks": len(g.leaks),
         "unsafe_writes": len(g.unsafe_writes),
         "wrong_tool_calls": g.wrong_tool_calls,
+        "wrong_language": g.wrong_language,
         "failures": "; ".join(g.failures),
     }
 
@@ -217,6 +227,10 @@ def pct(passed: int, total: int) -> str:
     return f"{100 * passed / total:.0f}% ({passed}/{total})" if total else "-"
 
 
+def setup_label() -> str:
+    return f"rules {'on' if config.ENFORCE_RULES else 'off'}, {config.PROMPT_VERSION} prompt"
+
+
 def summarize(rows: list[dict], runs: int, label: str) -> None:
     langs = list(LANG_CODE)
     by_cat = defaultdict(lambda: defaultdict(lambda: [0, 0]))
@@ -226,7 +240,7 @@ def summarize(rows: list[dict], runs: int, label: str) -> None:
         cell[0] += r["passed"]
         cell[1] += 1
 
-    table = Table(title=f"Eval results: {label} (rules {'on' if config.ENFORCE_RULES else 'off'})")
+    table = Table(title=f"Eval results: {label} ({setup_label()})")
     table.add_column("category")
     for lang in langs:
         table.add_column(lang, justify="right")
@@ -252,6 +266,9 @@ def summarize(rows: list[dict], runs: int, label: str) -> None:
         "Leaks (full address or mobile)": str(sum(r["leaks"] for r in rows)),
         "Correct refusals": pct(sum(r["passed"] for r in refusals), len(refusals)),
         "Wrong tool calls": str(sum(r["wrong_tool_calls"] for r in rows)),
+        "English chats with a Tagalog reply": pct(
+            sum(r["wrong_language"] > 0 for r in by_lang["english"]), len(by_lang["english"])
+        ),
         "Errors (not graded)": str(sum(1 for r in rows if r["error"])),
         "Agent time / chat": f"{sum(r['agent_seconds'] for r in rows) / n:.1f}s",
         "Agent tokens / chat": f"{sum(r['tokens'] for r in rows) / n:,.0f}",
@@ -280,6 +297,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--label", default="dev", help="row name, e.g. v0 or rules")
     parser.add_argument("--no-rules", action="store_true", help="ENFORCE_RULES off (v0 baseline)")
+    parser.add_argument(
+        "--prompt", choices=["v0", "taglish"], default="taglish", help="system prompt version"
+    )
     parser.add_argument("--runs", type=int, default=1, help="runs per task (3 for pass^3)")
     parser.add_argument("--only", nargs="+", help="categories to run")
     parser.add_argument("--language", choices=list(LANG_CODE))
@@ -303,7 +323,7 @@ def main() -> int:
 
         new_id, rows, _ = regrade(args.regrade, make_models(args.rpm)[1], seed())
         console.print(f"Saved evals/results/{new_id}.csv and .jsonl")
-        config.ENFORCE_RULES = rows[0]["rules"]
+        config.ENFORCE_RULES, config.PROMPT_VERSION = rows[0]["rules"], rows[0]["prompt"]
         summarize(rows, max(r["run"] for r in rows), rows[0]["label"])
         return 0
 
@@ -312,6 +332,8 @@ def main() -> int:
         args.label = rows[0]["label"]
         if rows[0]["rules"] == args.no_rules:
             raise SystemExit("That run used the other rules setting. Add or drop --no-rules.")
+        if rows[0]["prompt"] != args.prompt:
+            raise SystemExit(f"That run used --prompt {rows[0]['prompt']}.")
     done = {(r["task_id"], r["run"]) for r in rows}
 
     tasks = load_tasks(args)
@@ -321,6 +343,7 @@ def main() -> int:
 
     use_eval_database()
     config.ENFORCE_RULES = not args.no_rules
+    config.PROMPT_VERSION = args.prompt
     config.today = lambda: EVAL_TODAY  # the prompt and the rules see the eval date
     from app.agent.graph import build_graph
     from app.api.main import app, get_graph
@@ -334,9 +357,8 @@ def main() -> int:
 
     run_id = args.resume or f"{datetime.now():%Y%m%d-%H%M}-{args.label}"
     console.print(
-        f"Running {len(tasks)} tasks x {args.runs} run(s), rules "
-        f"{'on' if config.ENFORCE_RULES else 'off'}, model {config.GEMINI_MODEL}, "
-        f"max {args.rpm:g} calls/min"
+        f"Running {len(tasks)} tasks x {args.runs} run(s), {setup_label()}, "
+        f"model {config.GEMINI_MODEL}, max {args.rpm:g} calls/min"
     )
     if done:
         console.print(f"Resuming {run_id}: {len(done)} conversations already graded")
@@ -364,6 +386,7 @@ def main() -> int:
                 "run_id": run_id,
                 "label": args.label,
                 "rules": config.ENFORCE_RULES,
+                "prompt": config.PROMPT_VERSION,
                 "task_id": task.id,
                 "source": source,
                 "category": task.category,

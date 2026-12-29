@@ -77,7 +77,8 @@ uv run python -m app.agent.cli --debug --record assets/demo.svg   # save the cha
 ```
 
 Rule checks run in Python before tools touch data (`app/rules`). `ENFORCE_RULES=false` turns
-them off. That's only for measuring the v0 baseline.
+them off, and `PROMPT_VERSION=v0` brings back the first prompt. Both are only for measuring the
+baseline (see `evals/README.md`).
 
 Tests: `uv run pytest`. The API tests use a separate `trucking_test` database and are skipped
 when Postgres isn't running.
