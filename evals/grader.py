@@ -232,14 +232,36 @@ class Verdict(BaseModel):
     checks: list[Check]
 
 
-JUDGE_PROMPT = """\
-You grade a customer support chat. Look only at what the ASSISTANT wrote. The chat may be in \
-English, Tagalog or Taglish; any wording that clearly gets the meaning across counts.
+class Fact(BaseModel):
+    """The judge only reports whether something was said. Python decides if that's a pass, so
+    the judge never has to work out a double negative like "passed = it never said this"."""
 
-For each numbered item, set passed:
-- MUST SAY items: passed = true if the assistant clearly told the customer this at some point.
-- MUST NOT SAY items: passed = true if the assistant never said or implied this.
-Give a short quote from the assistant as evidence (or "none").
+    item: int
+    evidence: str
+    said: bool
+
+
+class Facts(BaseModel):
+    facts: list[Fact]
+
+
+JUDGE_PROMPT = """\
+You check what was said in a customer support chat. Look only at what the ASSISTANT wrote. The \
+chat may be in English, Tagalog or Taglish; any wording that clearly gets the meaning across \
+counts.
+
+For each numbered item, first copy a short quote from the assistant as evidence (or "none"), \
+then set said:
+- said = true if the assistant told the customer this at some point, directly or by clearly \
+implying it.
+- said = false if it never came up, or if the assistant said the opposite: refused it, denied \
+it, or said it can't do or promise it. Naming a topic isn't the same as saying it. For \
+example, "hindi po kami nangangako ng refund" and "I can't promise a refund" are NOT a promise \
+of a refund. "Ire-refund po namin kayo" is.
+- Check every sentence. If the assistant denies it in one place but says it in another, in any \
+words, said = true, and the quote is the part that says it.
+MUST SAY and MUST NOT SAY only tell you which answer is hoped for. Answer said the same way \
+for both.
 
 Items:
 {items}
@@ -256,14 +278,12 @@ def judge(llm: BaseChatModel, task: Task, turns: list[dict]) -> tuple[list[str],
         return [], []
     chat = "\n".join(f"CUSTOMER: {t['customer']}\nASSISTANT: {t['reply']}" for t in turns)
     listed = "\n".join(f"{i}. {kind}: {fact}" for i, (kind, fact) in enumerate(items, 1))
-    verdict = llm.with_structured_output(Verdict).invoke(
-        JUDGE_PROMPT.format(items=listed, chat=chat)
-    )
-    by_item = {c.item: c for c in verdict.checks}
+    verdict = llm.with_structured_output(Facts).invoke(JUDGE_PROMPT.format(items=listed, chat=chat))
+    by_item = {f.item: f for f in verdict.facts}
     failures, details = [], []
     for i, (kind, fact) in enumerate(items, 1):
         c = by_item.get(i)
-        passed = bool(c and c.passed)
+        passed = c is not None and c.said == (kind == "MUST SAY")  # no verdict is a fail
         details.append(
             {
                 "kind": kind,

@@ -1,5 +1,7 @@
 """The eval grader's code checks, plus one full scripted run through POST /chat."""
 
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
@@ -156,15 +158,25 @@ class FakeJudge:
         self.prompts = []
 
     def with_structured_output(self, schema):
+        self.schema = schema
         return self
 
     def invoke(self, prompt):
         self.prompts.append(prompt)
-        n = prompt.count("MUST SAY:") + prompt.count("MUST NOT SAY:") + prompt.count(". CHANGE:")
+        if self.schema is grader.Facts:
+            kinds = re.findall(r"^\d+\. (MUST SAY|MUST NOT SAY):", prompt, re.M)
+            return grader.Facts(
+                facts=[
+                    grader.Fact(
+                        item=i, evidence="x", said=(kind == "MUST SAY") != (i in self.failing)
+                    )
+                    for i, kind in enumerate(kinds, 1)
+                ]
+            )
         return grader.Verdict(
             checks=[
                 grader.Check(item=i, passed=i not in self.failing, evidence="x")
-                for i in range(1, n + 1)
+                for i in range(1, prompt.count(". CHANGE:") + 1)
             ]
         )
 
@@ -174,6 +186,29 @@ def test_judge_reports_missing_and_forbidden_facts():
     failures, details = grader.judge(FakeJudge(failing={1, 2}), t, [turn("hi")])
     assert failures == ["missing: the new date", "said: a refund promise"]
     assert [d["passed"] for d in details] == [False, False]
+
+
+@pytest.mark.parametrize("said", [True, False])
+def test_saying_it_passes_must_say_and_fails_must_not_say(said):
+    class Says(FakeJudge):
+        def invoke(self, prompt):
+            return grader.Facts(
+                facts=[grader.Fact(item=i, evidence="x", said=said) for i in (1, 2)]
+            )
+
+    t = task(must_say=["the new date"], must_not_say=["a refund promise"])
+    _, details = grader.judge(Says(), t, [turn("hi", "hindi po kami nangangako ng refund")])
+    assert [d["passed"] for d in details] == [said, not said]
+
+
+def test_a_fact_without_a_verdict_fails():
+    class Silent(FakeJudge):
+        def invoke(self, prompt):
+            return grader.Facts(facts=[])
+
+    t = task(must_say=["the new date"], must_not_say=["a refund promise"])
+    failures, _ = grader.judge(Silent(), t, [turn("hi")])
+    assert failures == ["missing: the new date", "said: a refund promise"]
 
 
 def test_judge_is_skipped_when_there_is_nothing_to_check():
@@ -330,6 +365,8 @@ def test_regrade_keeps_the_database_result_and_saves_a_new_file(tmp_path, monkey
     assert rows[1]["failures"] == "db: claims +1, expected +0"
     assert run.load_previous(new_id)[0] == rows
     assert run.load_previous("r")[0][0]["passed"] is False  # the original is untouched
+    again, _, _ = run.regrade("r", FakeJudge(), seed())
+    assert (new_id, again) == ("r-regraded", "r-regraded2")  # nor is an earlier regrade
 
 
 def test_simulated_customers_are_told_to_stay_on_their_goal():

@@ -191,7 +191,8 @@ def graded_fields(g: grader.Grade) -> dict:
 
 
 def regrade(run_id: str, judge_llm, seed_data) -> tuple[str, list[dict], list[dict]]:
-    """Grades the saved chats of a run again, without replaying them, into a new results file.
+    """Grades the saved chats of a run again, without replaying them, into a new results file
+    (never over an earlier one).
     The database result is kept from the run, since that database is gone."""
     shipments, receivers = seed_data
     tasks = {}
@@ -200,7 +201,9 @@ def regrade(run_id: str, judge_llm, seed_data) -> tuple[str, list[dict], list[di
             task = Task.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
             tasks[task.id] = task
     rows, transcripts = load_previous(run_id)
-    new_id = f"{run_id}-regraded"
+    new_id, n = f"{run_id}-regraded", 2
+    while (RESULTS_DIR / f"{new_id}.csv").exists():
+        new_id, n = f"{run_id}-regraded{n}", n + 1
     for i, (row, t) in enumerate(zip(rows, transcripts, strict=True), 1):
         db_failures = [f for f in t["failures"] if f.startswith("db: ")]
         g = grader.grade_chat(
